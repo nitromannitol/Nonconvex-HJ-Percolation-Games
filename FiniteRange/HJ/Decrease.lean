@@ -3,7 +3,7 @@ import Mathlib.Data.Real.Basic
 namespace FiniteRange.HJ
 
 /-- Decrease per unit time from an initial value to the evolved value. -/
-def decrease (t initial evolved : ℝ) : ℝ := (initial - evolved) / t
+noncomputable def decrease (t initial evolved : ℝ) : ℝ := (initial - evolved) / t
 
 theorem recover_evolved {t : ℝ} (ht : 0 < t) (initial evolved : ℝ) :
     initial - t * decrease t initial evolved = evolved := by
