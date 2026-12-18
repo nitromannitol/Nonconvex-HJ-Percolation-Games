@@ -1,6 +1,7 @@
 import FiniteRange.Games.AgeInterpolation
 import FiniteRange.Games.AlmostAdditive
 import FiniteRange.Games.Assembly.LowBallFailure
+import FiniteRange.Games.Assembly.WeakRate
 import FiniteRange.Games.Cooperation
 import FiniteRange.Games.DiscountPolicy
 import FiniteRange.Games.IntermediateLimits
@@ -20,7 +21,8 @@ import FiniteRange.Games.TurnTree
 import FiniteRange.Games.WordSites
 import FiniteRange.HJ.Assembly.MarkedStationary
 import FiniteRange.HJ.Assembly.ModulusHomogenization
+import FiniteRange.HJ.Assembly.SmoothKernel
+import FiniteRange.HJ.PoissonGoodVersion
 import FiniteRange.HJ.TrapAlternating
 import FiniteRange.HJ.TrapStationary
 import FiniteRange.Shared.GameNonconvergence
-import FiniteRange.Shared.GameRate
