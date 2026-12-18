@@ -74,7 +74,7 @@ theorem choose_line_scales {D A B C M δ k₁ J ω k : ℝ}
       0<γ ∧ 0<τ₀ ∧ 0<σ ∧
       ∀ᶠ R : ℝ in atTop, ∃ r : ℕ, 0<(r:ℝ) ∧ σ*R/2≤(r:ℝ) ∧ (r:ℝ)≤σ*R ∧
         64*D≤(r:ℝ)/J ∧ k+D≤(r:ℝ) ∧ 2*k≤a*r ∧ 2≤τ*(a*r) ∧
-        max 1 (Real.sqrt R)≤δ*r/(4*C) ∧
+        max 1 (Real.sqrt R)≤δ*r/(4*C) ∧ C*max 1 (Real.sqrt R)≤R/4 ∧ B*(r:ℝ)≤R/8 ∧
         (∀ l : ℝ, (r:ℝ)/J≤l → l≤J*r →
           let t := ⌊l/(32*D)⌋₊
           γ*R≤l ∧ τ₀*l≤(t:ℝ) ∧ D*t≤l/4 ∧ l+D*t≤ω*R ∧
@@ -148,7 +148,14 @@ theorem choose_line_scales {D A B C M δ k₁ J ω k : ℝ}
     have heq : J*(A+B+C+2)*(1/(8*J*(A+B+C+2)))=1/8 := by field_simp
     rw [heq] at hh
     exact hh
-  refine ⟨r,hr0,hrlo,hrhi,hrJ,hrk,hra,hrt,heδ,?_,?_⟩
+  have hBr : B*(r:ℝ)≤R/8 := by
+    have hh := mul_le_mul_of_nonneg_left hrhi hB
+    have hcoef : B≤J*(A+B+C+2) := by
+      have h := mul_le_mul_of_nonneg_right hJ (show 0≤A+B+C+2 by positivity)
+      linarith
+    have hbudget := mul_le_mul_of_nonneg_right hσbudget (show 0≤R by linarith)
+    linarith only [hh,hbudget,mul_le_mul_of_nonneg_right hcoef (show 0≤σ*R by positivity)]
+  refine ⟨r,hr0,hrlo,hrhi,hrJ,hrk,hra,hrt,heδ,heR,hBr,?_,?_⟩
   · intro l hl hlo
     let t := ⌊l/(32*D)⌋₊
     have hl0 : 0<l := (by positivity : 0<(r:ℝ)/J).trans_le hl
