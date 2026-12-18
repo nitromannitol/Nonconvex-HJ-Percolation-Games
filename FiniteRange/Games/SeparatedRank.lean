@@ -59,5 +59,12 @@ theorem separated_move_rank (u v : Site d) (hlin : LinearIndependent ℝ (separa
   rw [Cardinal.mk_fin] at h
   exact (by norm_num : (1:Cardinal)<2).trans_le h
 
+/-- Natural finite-dimensional rank form used by the concrete criterion. -/
+theorem separated_move_finrank (u v : Site d) (hlin : LinearIndependent ℝ (separatedAxes u v)) :
+    1 < Module.finrank ℝ (moveSpan (separatedMoves u v)) := by
+  have hr := separated_move_rank u v hlin
+  rw [← Module.finrank_eq_rank] at hr
+  exact_mod_cast hr
+
 end
 end FiniteRange.Games
