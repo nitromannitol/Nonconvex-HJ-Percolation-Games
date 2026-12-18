@@ -1,5 +1,5 @@
 import FiniteRange.Games.PathPadding
-import FiniteRange.Games.CounterStrategies
+import FiniteRange.Games.NonnegativeEvaluation
 
 /-! O2: deterministic passage from fixed nonzero displacement limits to
 unrestricted one-player path convergence. Integer template padding gives

@@ -1,5 +1,5 @@
 import FiniteRange.Games.CounterStrategies
-import FiniteRange.Games.Strategy
+import FiniteRange.Games.RealizedPayoff
 
 /-! C2: realization against arbitrary public order sequences. A row
 strategy can ignore the observed column, and a column strategy can ignore
@@ -14,21 +14,6 @@ namespace Game
 
 variable {X I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 variable (G : Game X I J)
-
-/-- Actual weighted payoff for a specified public order sequence, with
-both players' plans allowed to observe the preceding choices. -/
-def realizedPayoff (a b : ℝ) :
-    (n : ℕ) → MaxPlan I J n → MinPlan I J n → (Fin n → Bool) → X → ℝ
-  | 0,.nil,.nil,_,_ => 0
-  | n+1,.turn i im inext,.turn j jm jnext,orders,x =>
-    if orders 0 then
-      let j' := jm i
-      a*G.reward x i j'+b*realizedPayoff a b n
-        (inext true i j') (jnext true i j') (fun k => orders k.succ) (G.next x i j')
-    else
-      let i' := im j
-      a*G.reward x i' j+b*realizedPayoff a b n
-        (inext false i' j) (jnext false i' j) (fun k => orders k.succ) (G.next x i' j)
 
 /-- Max always chooses an optimal max-first row, regardless of order. -/
 def robustMax (a b : ℝ) : (n : ℕ) → X → MaxPlan I J n
