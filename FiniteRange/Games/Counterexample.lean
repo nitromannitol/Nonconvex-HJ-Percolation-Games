@@ -44,6 +44,7 @@ def payment (openBond : X → Bool → Bool) (x : X) : Row → Column → ℝ
 def game (u : Bool → X) (openBond : X → Bool → Bool) : Game X Row Column :=
   latticeGame (displacement u) (payment openBond)
 
+omit [AddCommGroup X] in
 theorem payment_bounds (openBond : X → Bool → Bool) (x : X) (i : Row) (j : Column) :
     0 ≤ payment openBond x i j ∧ payment openBond x i j ≤ 1 := by
   cases i with

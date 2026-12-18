@@ -21,6 +21,7 @@ def padMatrix (pay : I → J → ℝ) (anchor : J) (extra : J ⊕ K → ℝ) :
   | some i, .inl j => pay i j
   | some i, .inr _ => pay i anchor
 
+omit [Fintype I] [Nonempty I] in
 theorem padded_oldRow_min (pay : I → J → ℝ) (anchor : J) (extra : J ⊕ K → ℝ) (i : I) :
     finiteMin (padMatrix pay anchor extra (some i)) = finiteMin (pay i) := by
   apply le_antisymm
@@ -49,6 +50,7 @@ theorem padMatrix_maxFirst (pay : I → J → ℝ) (anchor : J) (extra : J ⊕ K
     rw [← padded_oldRow_min pay anchor extra i]
     exact le_finiteMax (fun i => finiteMin (padMatrix pay anchor extra i)) (some i)
 
+omit [Fintype J] [Nonempty J] [Fintype K] in
 theorem padded_oldColumn_max (pay : I → J → ℝ) (anchor : J) (extra : J ⊕ K → ℝ)
     (hold : I) (hdom : ∀ j, extra (.inl j) ≤ pay hold j) (j : J) :
     finiteMax (fun i => padMatrix pay anchor extra i (.inl j)) = finiteMax (fun i => pay i j) := by
@@ -166,6 +168,7 @@ theorem signed_planar_steps (u : Bool → X) (i : Bool) :
     · exact ⟨.descend false, (false,false,false), rfl⟩
     · exact ⟨.descend true, (false,false,false), rfl⟩
 
+omit [Fintype K] in
 /-- All extra signed coordinate steps are added on the new row and columns. -/
 theorem padded_extra_steps (u : Bool → X) (openBond : X → Bool → Bool)
     (extra : K → X) (k : K) (x : X) :

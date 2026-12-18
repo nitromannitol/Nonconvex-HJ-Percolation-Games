@@ -81,7 +81,7 @@ theorem UpPath.transverse_step {lo hi : ℤ} (P : UpPath lo hi) (t : ℤ)
       transverse (P.pos (t+1)) - transverse (P.pos t) = -1 := by
   obtain ⟨i, h⟩ := P.step t ht ht'
   rw [h, transverse_add, transverse_upward]
-  cases i <;> simp <;> omega
+  cases i <;> simp
 
 /-- An even integer difference that changes by at most two each step
 cannot switch its sign without vanishing. -/
@@ -154,7 +154,7 @@ theorem paths_meet {lo₁ hi₁ lo₂ hi₂ lo hi : ℤ}
 /-- Concatenate at an intersection, switching from P to Q at height t. -/
 def UpPath.splice {lo₁ hi₁ lo₂ hi₂ : ℤ}
     (P : UpPath lo₁ hi₁) (Q : UpPath lo₂ hi₂) (t : ℤ)
-    (ht₁ : lo₁ ≤ t) (ht₁' : t ≤ hi₁) (ht₂ : lo₂ ≤ t) (ht₂' : t ≤ hi₂)
+    (_ht₁ : lo₁ ≤ t) (ht₁' : t ≤ hi₁) (ht₂ : lo₂ ≤ t) (_ht₂' : t ≤ hi₂)
     (hmeet : P.pos t = Q.pos t) : UpPath lo₁ hi₂ where
   pos s := if s ≤ t then P.pos s else Q.pos s
   height_eq s hs hs' := by

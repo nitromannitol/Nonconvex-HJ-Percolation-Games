@@ -148,8 +148,8 @@ rectangle and no inward crossing of either side strip exclude a descent
 from the central gap to the bottom. -/
 theorem short_test_no_descent (ω : PlaneSite → Bool → Bool)
     {outerLeft innerLeft innerRight outerRight bottom cut top : ℤ}
-    (hl : outerLeft ≤ innerLeft) (hm : innerLeft ≤ innerRight) (hr : innerRight ≤ outerRight)
-    (hbc : bottom ≤ cut)
+    (hl : outerLeft ≤ innerLeft) (_hm : innerLeft ≤ innerRight) (hr : innerRight ≤ outerRight)
+    (_hbc : bottom ≤ cut)
     (hV : ¬ VerticalCross ω outerLeft outerRight bottom cut)
     (hL : ¬ HorizontalCross ω outerLeft innerLeft bottom top true)
     (hR : ¬ HorizontalCross ω innerRight outerRight bottom top false)
@@ -163,7 +163,7 @@ theorem short_test_no_descent (ω : PlaneSite → Bool → Bool)
     outerLeft ≤ transverse (P.pos t) ∧ transverse (P.pos t) ≤ outerRight
   · let P' := P.restrict (by omega : height y ≤ bottom) ht
     exact hV ⟨P',UpPath.restrict_open hP _ _,hstrip⟩
-  · simp only [not_forall, _root_.not_imp] at hstrip
+  · simp only [not_forall] at hstrip
     obtain ⟨s,hs,hs',hbad⟩ := hstrip
     have hst : s ≤ height root := hs'.trans ht
     let P' := P.restrict (by omega : height y ≤ s) (le_rfl : height root ≤ height root)

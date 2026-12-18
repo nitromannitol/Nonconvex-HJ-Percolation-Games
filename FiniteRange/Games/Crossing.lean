@@ -109,7 +109,7 @@ private theorem join_left {ω : PlaneSite → Bool → Bool} {left right lo₁ h
 /-- Vertical paths in two overlapping rectangles either meet directly, or
 remain ordered. The connector in the appropriate direction glues them. -/
 theorem vertical_join (ω : PlaneSite → Bool → Bool) {left right lo₁ hi₁ lo₂ hi₂ a b : ℤ}
-    (hlo₁ : lo₁ ≤ a) (hlo₂ : lo₂ ≤ a) (hhi₁ : b ≤ hi₁) (hhi₂ : b ≤ hi₂) (hab : a ≤ b)
+    (hlo₁ : lo₁ ≤ a) (hlo₂ : lo₂ ≤ a) (hhi₁ : b ≤ hi₁) (hhi₂ : b ≤ hi₂) (_hab : a ≤ b)
     (hV₁ : VerticalCross ω left right lo₁ hi₁) (hV₂ : VerticalCross ω left right lo₂ hi₂)
     (hR : HorizontalCross ω left right a b true) (hL : HorizontalCross ω left right a b false) :
     VerticalCross ω left right lo₁ hi₂ := by

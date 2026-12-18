@@ -53,7 +53,7 @@ starting heights, give two open paths from the bottom that meet. The
 joined left path coincides with the original left path below the bridge. -/
 theorem bridge_meeting {ω : PlaneSite → Bool → Bool} {bottom top bridge left right : ℤ}
     (P Q : UpPath bottom top)
-    (hP : P.IsOpen ω) (hQ : Q.IsOpen ω)
+    (hP : P.IsOpen ω) (_hQ : Q.IsOpen ω)
     (hordered : ∀ t, bottom ≤ t → t ≤ top → transverse (P.pos t) < transverse (Q.pos t))
     (hPleft : ∀ t, bottom ≤ t → t ≤ top → left ≤ transverse (P.pos t))
     (hQright : ∀ t, bottom ≤ t → t ≤ top → transverse (Q.pos t) ≤ right)

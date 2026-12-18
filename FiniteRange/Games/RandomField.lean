@@ -61,6 +61,7 @@ def moveSpan (q : I → J → Site d) : Submodule ℝ (Space d) :=
 def MoveTranslate (q : I → J → Site d) (origin : Site d) : Set (Site d) :=
   {x | x-origin ∈ moveGroup q}
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 theorem moveTranslate_closed (q : I → J → Site d) (origin x : Site d)
     (hx : x ∈ MoveTranslate q origin) (i : I) (j : J) :
     x+q i j ∈ MoveTranslate q origin := by

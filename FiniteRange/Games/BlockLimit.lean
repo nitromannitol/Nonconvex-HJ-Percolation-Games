@@ -89,11 +89,11 @@ theorem choose_block_parameters {M ε : ℝ} (hM : 0 ≤ M) (hε : 0 < ε) :
   have hδk : δ*(k:ℝ) = j := by
     dsimp [δ,k]
     push_cast
-    field_simp <;> ring
+    field_simp
   have hδδk : δ^2*(k:ℝ) = 1/(j:ℝ) := by
     dsimp [δ,k]
     push_cast
-    field_simp <;> ring
+    field_simp
   have hfirst : 2*M*δ^2*(k:ℝ) = 2*M/j := by
     rw [mul_assoc, hδδk]
     ring
@@ -163,7 +163,7 @@ theorem discount_from_proportional_horizons (rule : Rule)
     have hAterm : A/rate ≤ (2*A/δ)*(m:ℝ) := by
       apply (div_le_iff₀ hr).mpr
       calc
-        A = (2*A/δ)*(δ/2) := by field_simp <;> ring
+        A = (2*A/δ)*(δ/2) := by field_simp
         _ ≤ (2*A/δ)*(rate*m) := mul_le_mul_of_nonneg_left hmLower (by positivity)
         _ = _ := by ring
     dsimp [A']

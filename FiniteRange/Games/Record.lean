@@ -12,6 +12,7 @@ variable {X I J : Type*} [PseudoMetricSpace X]
 variable [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 variable (G : Game X I J)
 
+omit [PseudoMetricSpace X] in
 /-- Conjugacy for arbitrary perturbations of the plane. -/
 theorem dual_iterate_tilt (rule : Rule) (ell f : X → ℝ) (n : ℕ) (x : X) :
     (G.S rule)^[n] (fun y => ell y + f y) x =

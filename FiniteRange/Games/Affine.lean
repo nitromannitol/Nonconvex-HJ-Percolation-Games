@@ -105,6 +105,7 @@ end Game
 def latticeGame [Add X] (q : I → J → X) (g : X → I → J → ℝ) : Game X I J :=
   ⟨g, fun x i j => x + q i j⟩
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 /-- In the lattice model the increment of a linear potential is independent
 of the current site. -/
 theorem latticeGame_tilt_reward [AddGroup X] (q : I → J → X) (g : X → I → J → ℝ)

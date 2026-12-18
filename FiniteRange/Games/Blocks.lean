@@ -55,7 +55,9 @@ theorem evaluation_scale (rule : Rule) (a b : ℝ) {s : ℝ} (hs : 0 ≤ s)
     have hm := matrixValue_affine rule s 0 hs
       (fun i j => a * G.reward x i j + b * G.evaluation rule a b n (G.next x i j))
     simp only [add_zero] at hm
-    convert hm using 2 <;> funext i j <;> ring
+    convert hm using 2
+    funext i j
+    ring
 
 theorem discountTrunc_total_error (rule : Rule) {rate : ℝ}
     (hr : 0 ≤ rate) (hr' : rate ≤ 1) {M : ℝ} (hM : 0 ≤ M)
