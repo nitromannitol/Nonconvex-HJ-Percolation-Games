@@ -1,4 +1,4 @@
-import FiniteRange.HJ.MomentumSmoothing
+import FiniteRange.HJ.SmoothingKernel
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
