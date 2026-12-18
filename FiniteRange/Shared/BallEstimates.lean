@@ -33,7 +33,7 @@ namespace BallEstimates
 omit [MeasurableSpace Ω] in
 theorem planes (h : BallEstimates H S P A L M) :
     ∀ ω p, ‖p‖ ≤ P → ∀ t ≥ 0, SpatialLipschitz L (S ω t (plane p)) :=
-  fun ω p hp => h.sp ω _ (plane_lipschitz hp)
+  fun ω _ hp => h.sp ω _ (plane_lipschitz hp)
 
 omit [MeasurableSpace Ω] in
 theorem variation (h : BallEstimates H S P A L M) :

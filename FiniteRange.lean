@@ -11,11 +11,8 @@ import FiniteRange.Games.RecordContact
 import FiniteRange.Games.Stationarity
 import FiniteRange.Games.Tilt
 import FiniteRange.Games.TurnTree
-import FiniteRange.HJ.CauchyEvolution
-import FiniteRange.HJ.ScaledSolution
 import FiniteRange.HJ.TrapComparison
 import FiniteRange.HJ.TrapLimits
 import FiniteRange.HJ.TrapSmoothness
-import FiniteRange.Shared.BoundedVersion
+import FiniteRange.Shared.AffineMain
 import FiniteRange.Shared.GameNonconvergence
-import FiniteRange.Shared.LocalEstimates
