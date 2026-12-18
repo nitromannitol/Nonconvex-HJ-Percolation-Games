@@ -99,6 +99,7 @@ theorem pathReward_le_endpointTotal [DecidableEq X] (q : A → X) (g : X → A �
   exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
     ⟨w,Finset.mem_filter.mpr ⟨mem_actionWords.mpr hn,hz⟩,rfl⟩)
 
+omit [Nonempty A] in
 theorem endpointTotal_attained [DecidableEq X] (q : A → X) (g : X → A → ℝ)
     (hg : ∀ x i, 0 ≤ g x i) (n : ℕ) (x z : X)
     (hreach : ∃ w : List A, w.length=n ∧ x+pathDisplacement q w=z) :

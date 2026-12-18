@@ -23,6 +23,7 @@ theorem lattice_dist_translate (x y z : Site d) : dist (x+z) (y+z) = dist x y :=
   change dist (embed (x+z)) (embed (y+z)) = dist (embed x) (embed y)
   rw [embed_add,embed_add,dist_add_right]
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 theorem lattice_move_bound (moves : I → J → Site d) {D : ℝ}
     (hD : ∀ i j, ‖embed (moves i j)‖ ≤ D) (x : Site d) (i : I) (j : J) :
     dist (x+moves i j) x ≤ D := by

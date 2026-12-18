@@ -102,7 +102,7 @@ theorem extended_max_cannot_descend (n : ℕ) (ω : BondField (Site (n+2)))
         have hp : 0 ≤ extendedHeight n (planeJump n false) := by
           change 0 ≤ (coordinateStep (secondCoordinate n) (firstCoordinate n)) +
             (coordinateStep (secondCoordinate n) (secondCoordinate n))
-          simp only [coordinateStep,if_pos rfl]
+          simp only [coordinateStep]
           split <;> omega
         linarith
       | descend i =>

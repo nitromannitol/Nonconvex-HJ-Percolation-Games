@@ -52,6 +52,7 @@ theorem template_card_nsmul (s : Multiset A) (j : ℕ) : (j • s).card = j*s.ca
   | zero => simp
   | succ j ih => simp [succ_nsmul,Multiset.card_add,ih,Nat.succ_mul]
 
+omit [Nonempty A] in
 /-- Appending actions up to the specified multiset of counts preserves the
 prefix reward when all payments are nonnegative. -/
 theorem pad_path_endpoint [DecidableEq X] (q : A → X) (g : X → A → ℝ)
@@ -72,6 +73,7 @@ theorem pad_path_endpoint [DecidableEq X] (q : A → X) (g : X → A → ℝ)
   rw [pathReward_append] at h
   linarith [pathReward_nonneg q g hg (x+pathDisplacement q w) pad]
 
+omit [Nonempty A] in
 /-- Given a fixed positive denominator h, the rounded count template has
 at most h+|A| actions and dominates the original word after repeating it
 floor(n/h)+1 times. -/
