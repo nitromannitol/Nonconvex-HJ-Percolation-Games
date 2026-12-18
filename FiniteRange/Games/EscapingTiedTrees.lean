@@ -35,22 +35,27 @@ theorem TurnTree.dual_tiltedTotal (T : TurnTree A) (q : A→Site d) (g : Ω→Pa
 
 theorem escaping_tied_tree_tail (tree : TurnTree A) (q : A→Site d)
     (g : Ω→PayoffField (Site d) A Unit) {M : ℝ} (hs : StandingHypotheses μ g M)
-    (hprogress : ∀ e : Space d, ‖e‖=1 → tree.value (fun l=> -linearPotential e (q l))=0 →
+    (E : Submodule ℝ (Space d)) (hq : ∀ a, embed (q a)∈E)
+    (hprogress : ∀ e : Space d, e∈E → ‖e‖=1 → tree.value (fun l=> -linearPotential e (q l))=0 →
       ∃ u : Space d, ∃ a>0, ∀ p : TurnTree.MaxTurnPlan (tree.orderedRetained (fun l=> -linearPotential e (q l))),
         ∀ r : TurnTree.MinTurnPlan (tree.orderedRetained (fun l=> -linearPotential e (q l))),
         a≤(tree.orderedRetained (fun l=> -linearPotential e (q l))).planValue (fun l=>linearPotential u (q l)) p r)
-    (p : ℕ→Space d) (hp : Tendsto (fun n=>‖p n‖) atTop atTop)
+    (p : ℕ→Space d) (hpE : ∀ n, p n∈E) (hp : Tendsto (fun n=>‖p n‖) atTop atTop)
     {C : ℝ} (hσ : ∀ᶠ n in atTop, |tree.value (fun l=> -linearPotential (p n) (q l))|≤C) :
     ∃ φ : ℕ→ℕ, StrictMono φ ∧ ∃ h : ℕ→ℝ,
       ∀ ε>0, ∀ᶠ j in atTop, ∃ c>0, ∀ᶠ n : ℕ in atTop, ∀ x : Site d,
         μ.real {ω | ε< |tree.tiltedTotal q (p (φ j)) (g ω) n x/n-h j|}≤4*Real.exp (-c*n) := by
-  let Q := fun l=> -embed (q l)
-  have hQ (p : Space d) : (fun l=>⟪p,Q l⟫)=(fun l=> -linearPotential p (q l)) := by
+  let Q : A→E := fun l => ⟨-embed (q l),E.neg_mem (hq l)⟩
+  let p' : ℕ→E := fun n => ⟨p n,hpE n⟩
+  have hQ (p : E) : (fun l=>⟪p,Q l⟫)=(fun l=> -linearPotential (p:Space d) (q l)) := by
     funext l
+    change ⟪(p:Space d),-embed (q l)⟫=_
     exact inner_neg_right _ _
-  obtain ⟨φ,hφ,r,R,e,he,hσe,hr,hesc,hret,hgap⟩ := escaping_tree_selection tree Q p hp (by simpa only [hQ] using hσ)
+  obtain ⟨φ,hφ,r',R,e',he,hσe,hr,hesc,hret,hgap⟩ := escaping_tree_selection tree Q p' hp (by simpa only [hQ] using hσ)
+  let r : ℕ→Space d := fun j => r' j
+  let e : Space d := e'
   simp only [hQ] at hσe hret hgap
-  obtain ⟨u,a,ha,hgain⟩ := hprogress e he hσe
+  obtain ⟨u,a,ha,hgain⟩ := hprogress e e'.property he hσe
   let T := tree.orderedRetained (fun l=> -linearPotential e (q l))
   have hR : 0≤R := by obtain ⟨j,hj⟩ := hr.exists; exact (norm_nonneg _).trans hj
   obtain ⟨D,hD⟩ := exists_nat_gt (∑ l : A, ‖embed (q l)‖)
@@ -80,9 +85,11 @@ theorem escaping_tied_tree_tail (tree : TurnTree A) (q : A→Site d)
     (negPayoffField g) (negPayoffField_standing g hs) D hm R hR v' hv' htail' hε
   filter_upwards [hr,hret,hgap κ,hgap κ'] with j hj hretj hgapj hgapj'
   let f := fun l=> -linearPotential (p (φ j)-r j) (q l)
-  obtain ⟨c₀,hc₀,h₀⟩ := hup f hretj.1 hretj.2 hgapj (r j) hj
-  obtain ⟨c₁,hc₁,h₁⟩ := hlo (fun l=> -f l) (by rw [tree.dual_value_neg,hretj.1,neg_zero])
-    (by rw [tree.dual_orderedRetained_neg,hretj.2]) (tree.dual_separatedGaps_neg f κ' hgapj') (-r j) (by simpa using hj)
+  have hf : tree.value f=0 := hretj.1
+  have hT : tree.orderedRetained f=T := hretj.2
+  obtain ⟨c₀,hc₀,h₀⟩ := hup f hf hT hgapj (r j) hj
+  obtain ⟨c₁,hc₁,h₁⟩ := hlo (fun l=> -f l) (by rw [tree.dual_value_neg,hf,neg_zero])
+    (by rw [tree.dual_orderedRetained_neg,hT]) (tree.dual_separatedGaps_neg f κ' hgapj') (-r j) (by simpa using hj)
   let c := min c₀ c₁
   refine ⟨c,lt_min hc₀ hc₁,?_⟩
   filter_upwards [h₀,h₁] with n hn₀ hn₁ x
