@@ -3,8 +3,9 @@ import FiniteRange.Games.CounterLaw
 import FiniteRange.Games.Record
 import FiniteRange.Games.Steering
 import FiniteRange.HJ.ConeComparison
-import FiniteRange.HJ.DomainRestriction
-import FiniteRange.HJ.TrapCone
+import FiniteRange.HJ.DoublingTests
+import FiniteRange.HJ.TrapComparison
 import FiniteRange.Shared.ContactDecay
 import FiniteRange.Shared.Diagonal
 import FiniteRange.Shared.HJBound
+import FiniteRange.Shared.SlopeList
