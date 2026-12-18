@@ -116,6 +116,7 @@ theorem endpointTotal_attained [DecidableEq X] (q : A → X) (g : X → A → �
     exact pathReward_nonneg q g hg x w
   · exact ⟨w,mem_actionWords.mp hw,hz,he⟩
 
+omit [Nonempty A] in
 /-- Fixed feasible endpoints superadd under concatenation. -/
 theorem endpointTotal_superadd [DecidableEq X] (q : A → X) (g : X → A → ℝ)
     (hg : ∀ x i, 0 ≤ g x i) (n m : ℕ) (x y z : X)

@@ -125,6 +125,7 @@ theorem rounded_template (w : List A) (h : ℕ) (hh : 0 < h) (hn : 0 < w.length)
       _ = _ := by ring
     exact (not_lt_of_ge h₃.le) hcontr
 
+omit [Nonempty A] in
 /-- If there is any nonzero move, one can insist on a nonzero displacement
 of the template at the expense of at most one extra action. -/
 theorem rounded_nonzero_template (q : A → X) (hmove : ∃ i, q i ≠ 0)
