@@ -141,11 +141,11 @@ theorem trap_restrictionSigma_le (Q : TrapCountData d Ω)
   exact measurable_trapHamiltonian_local Q K (trapNeighborhood_open E).measurableSet p x
     (fun y hy => mem_iUnion.mpr ⟨x,hy⟩)
 
-theorem trap_field_finiteRange {μ : Measure Ω} {intensity : ℕ → ℝ}
-    (Q : TrapPoissonLaw (d := d) μ intensity) (K : TrapKernel d) :
-    FiniteRangeDependence μ (fun ω => trapHamiltonian K (Q.points ω)) := by
-  refine ⟨3/4,by norm_num,?_⟩
-  intro E F hE hF hsep
+theorem trap_range_bound {μ : Measure Ω} {intensity : ℕ → ℝ}
+    (Q : TrapPoissonLaw (d := d) μ intensity) (K : TrapKernel d)
+    (E F : Set (Space d)) (hsep : SeparatedBy (3/4) E F) :
+    Indep (restrictionSigma (fun ω => trapHamiltonian K (Q.points ω)) E)
+      (restrictionSigma (fun ω => trapHamiltonian K (Q.points ω)) F) μ := by
   have hind := Q.independent (trapNeighborhood E) (trapNeighborhood F)
     (trapNeighborhood_open E).measurableSet (trapNeighborhood_open F).measurableSet
     (trapNeighborhood_disjoint hsep)
@@ -153,6 +153,11 @@ theorem trap_field_finiteRange {μ : Measure Ω} {intensity : ℕ → ℝ}
   intro A B hA hB
   exact hind A B (trap_restrictionSigma_le Q.toData K E _ hA)
     (trap_restrictionSigma_le Q.toData K F _ hB)
+
+theorem trap_field_finiteRange {μ : Measure Ω} {intensity : ℕ → ℝ}
+    (Q : TrapPoissonLaw (d := d) μ intensity) (K : TrapKernel d) :
+    FiniteRangeDependence μ (fun ω => trapHamiltonian K (Q.points ω)) :=
+  ⟨3/4,by norm_num,fun E F _ _ hsep => trap_range_bound Q K E F hsep⟩
 
 /-- The field is jointly smooth samplewise, and measurable in the product
 sigma-field of all Hamiltonian evaluations. -/

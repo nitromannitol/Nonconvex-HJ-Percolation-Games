@@ -97,6 +97,7 @@ theorem RawMarkedPoisson.typeCount_apply (N : RawMarkedPoisson (d := d) μ inten
   ext z
   simp [and_comm]
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.hit_type (N : RawMarkedPoisson (d := d) μ intensity)
     (ω : Ω) (m : ℕ) {B : Set (Space d)} (hB : MeasurableSet B) :
     N.typeCount ω m B ≠ 0 ↔ (N.points ω m ∩ B).Nonempty := by
@@ -109,6 +110,7 @@ theorem RawMarkedPoisson.hit_type (N : RawMarkedPoisson (d := d) μ intensity)
   · rintro ⟨x,hx,hB'⟩
     exact ⟨m,x,hx,by simp,hB'⟩
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.type_poisson (N : RawMarkedPoisson (d := d) μ intensity)
     (m : ℕ) (hIntensity : 0 ≤ intensity m) {B : Set (Space d)} (hB : MeasurableSet B)
     (hfin : volume B < ∞) (n : ℕ) :
