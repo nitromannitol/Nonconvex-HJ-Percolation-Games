@@ -58,13 +58,15 @@ private theorem hull_parameters {D C b c c' : ℝ} (hD : 0 < D) (_hC : 1 ≤ C)
       linarith only [(div_lt_iff₀ (sub_pos.mpr hcc)).mp hgap]
     linarith only [hh]
 
-theorem boundary (hdist : ∀ x y, dist x y = ‖pos x-pos y‖) (hcover : CoversSpace pos)
+theorem convex_boundary (hdist : ∀ x y, dist x y = ‖pos x-pos y‖) (hcover : CoversSpace pos)
     (hrank : 1 < Module.rank ℝ E)
     {M : ℝ} (hM : 0 ≤ M) (h : ∀ᵐ ω ∂μ, ∀ x i j, |m.g ω x i j| ≤ M)
     {r : TailKind} (hr : m.Prior pos r)
     (hd : Dense {q | m.reverse.LowBall (projectedPotential pos q)})
     (hs : m.ContactCase pos basis r) :
-    Boundary (m.floorLevel pos r) (m.level pos r) := by
+    ∀ p a b, a < b → ¬ Plateau (m.floorLevel pos r) a →
+      m.floorLevel pos r p = a → b < m.level pos r p →
+      ConvexGapBody (m.floorLevel pos r) (m.level pos r) p a b := by
   intro p a b hab hnp hp hu
   obtain ⟨e,hbe,he⟩ := exists_between hu
   obtain ⟨c,hbc,hce⟩ := exists_between hbe
@@ -86,6 +88,16 @@ theorem boundary (hdist : ∀ x y, dist x y = ‖pos x-pos y‖) (hcover : Cover
   intro u hu ξ hξ τ hτ
   exact m.choose_witness pos basis hdist hcover hr hM h hd (hact p hp) hsupply hC hbc
     hδ hδ' hgap hH hlist hq hb (hp.trans_lt hu) hξ hτ
+
+theorem boundary (hdist : ∀ x y, dist x y = ‖pos x-pos y‖) (hcover : CoversSpace pos)
+    (hrank : 1 < Module.rank ℝ E)
+    {M : ℝ} (hM : 0 ≤ M) (h : ∀ᵐ ω ∂μ, ∀ x i j, |m.g ω x i j| ≤ M)
+    {r : TailKind} (hr : m.Prior pos r)
+    (hd : Dense {q | m.reverse.LowBall (projectedPotential pos q)})
+    (hs : m.ContactCase pos basis r) :
+    Boundary (m.floorLevel pos r) (m.level pos r) := by
+  intro p a b hab hnp hp hu
+  exact (m.convex_boundary pos basis hdist hcover hrank hM h hr hd hs p a b hab hnp hp hu).gap
 
 end
 end FiniteRange.Games.TranslateModel
