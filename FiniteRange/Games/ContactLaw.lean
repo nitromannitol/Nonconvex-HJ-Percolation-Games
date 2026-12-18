@@ -90,8 +90,7 @@ theorem latticeBall_finite {d : ℕ} (center : Site d) (R : ℝ) :
   have hfin : {x : Site d | ∀ i, x i ∈ Icc (center i-(N:ℤ)) (center i+(N:ℤ))}.Finite :=
     Set.Finite.pi' (fun i => Set.finite_Icc _ _)
   apply hfin.subset
-  intro x hx
-  intro i
+  intro x hx i
   have hcoord := (PiLp.norm_apply_le (embed x-embed center) i).trans
     (show ‖embed x-embed center‖ ≤ R by rwa [← dist_eq_norm])
   change |(x i:ℝ)-(center i:ℝ)| ≤ R at hcoord
