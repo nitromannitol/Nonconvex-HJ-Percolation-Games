@@ -125,6 +125,7 @@ theorem RawMarkedPoisson.type_poisson (N : RawMarkedPoisson (d := d) μ intensit
   simp only [measureReal_def,markedIntensity_slice intensity m hB,ENNReal.toReal_mul,
     ENNReal.toReal_ofReal hIntensity]
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.type_void (N : RawMarkedPoisson (d := d) μ intensity)
     (m : ℕ) (hIntensity : 0 ≤ intensity m) {B : Set (Space d)} (hB : MeasurableSet B)
     (hfin : volume B < ∞) :

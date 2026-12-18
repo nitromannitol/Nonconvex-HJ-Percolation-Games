@@ -26,6 +26,7 @@ theorem markedTypeSlice_translate (a : Space d) (i : CountIndex d) :
   apply Subtype.ext
   rfl
 
+omit [IsProbabilityMeasure μ] in
 /-- Stationarity of the full marked count law, from its count-distribution
 uniqueness proof, restricted to the single-type count indices. -/
 theorem RawMarkedPoisson.type_stationary (N : RawMarkedPoisson (d := d) μ intensity)
@@ -79,6 +80,7 @@ theorem poissonSigma_eq_comap (N : Ω → CountIndex d → ℝ≥0∞) (E : Set 
     rw [measurable_iff_comap_le]
     exact le_iSup (fun i : I => MeasurableSpace.comap (fun ω => N ω i.val) inferInstance) i
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.type_restriction_le (N : RawMarkedPoisson (d := d) μ intensity)
     (E : Set (Space d)) :
     poissonSigma (fun ω i => N.typeCount ω i.1 i.2) E ≤

@@ -54,6 +54,7 @@ theorem augmentTrap_finiteRange {H : Ω → Hamiltonian d} (h : FiniteRangeDepen
   intro A B hA hB
   exact hi A B (augmentTrap_sigma_le H E _ hA) (augmentTrap_sigma_le H F _ hB)
 
+omit [IsProbabilityMeasure μ] in
 theorem coerciveTrap_standing (K : TrapKernel d) {intensity : ℕ → ℝ}
     (Q : TrapPoissonLaw (d := d) μ intensity) :
     StandingHypotheses μ (fun ω => coerciveTrap K (Q.points ω)) ∧
@@ -177,7 +178,7 @@ theorem coerciveTrap_limit3 (K : TrapKernel d) {ξ : TrapConfiguration d}
   have hDT : D ≤ t/2 := by linarith [lt_of_le_of_lt (le_max_left (2*D) (3*D/ε)) ht]
   have hh := coerciveTrap_error3 K hξ hS hz hD ht' hDT hd hhigh
   rw [Real.dist_eq,affineDecrease,decrease,plane,inner_zero_left,zero_sub,
-    show -S t (plane (0 : Space d)) 0/t-1 = -(S t (plane (0 : Space d)) 0+t)/t by field_simp <;> ring,
+    show -S t (plane (0 : Space d)) 0/t-1 = -(S t (plane (0 : Space d)) 0+t)/t by field_simp; ring,
     abs_div,abs_neg,abs_of_pos ht',div_lt_iff₀ ht']
   exact hh.trans_lt (by linarith [(div_lt_iff₀ hε).mp ((le_max_right _ _).trans_lt ht)])
 
