@@ -1,0 +1,30 @@
+import FiniteRange.Games.CoreDeletion
+import Mathlib.Probability.Independence.Basic
+
+/-! X15: the explicitly allowed weak self-bounding upper-tail result of
+Boucheron, Lugosi and Massart, for a=0. It is applied only to the finite
+independent core arrays in the one-player argument. -/
+
+open MeasureTheory ProbabilityTheory
+
+namespace FiniteRange.Games
+
+noncomputable section
+
+universe u v
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+def X15SelfBounding (μ : Measure Ω) : Prop :=
+  ∀ (K : Type u) (V : Type v) [Fintype K] [MeasurableSpace V] (X : K → Ω → V),
+    (∀ i, Measurable (X i)) → iIndepFun X μ →
+    ∀ (F : (K → V) → ℝ) (Fomit : K → (K → V) → ℝ),
+      Measurable F → (∀ i, Measurable (Fomit i)) →
+      (∀ z, 0≤F z) → Integrable (fun ω => F (fun i => X i ω)) μ →
+      (∀ i z z', (∀ j≠i, z j=z' j) → Fomit i z=Fomit i z') →
+      (∀ i z, Fomit i z≤F z) → ∀ b : ℝ, 0<b →
+      (∀ z, (∑ i, (F z-Fomit i z)^2)≤b) → ∀ s : ℝ, 0<s →
+      μ.real {ω | ∫ ω', F (fun i => X i ω') ∂μ+s≤F (fun i => X i ω)} ≤ Real.exp (-(s^2)/(2*b))
+
+end
+end FiniteRange.Games
