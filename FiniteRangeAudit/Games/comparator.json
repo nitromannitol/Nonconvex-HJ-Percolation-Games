@@ -1,0 +1,22 @@
+{
+  "challenge_module": "FiniteRangeAudit.Games.Challenge",
+  "solution_module": "FiniteRangeAudit.Games.Solution",
+  "theorem_names": [
+    "FiniteRange.Games.visit_convergence",
+    "FiniteRange.Games.linearVisits_of_pathwise",
+    "FiniteRange.Games.separate_signs",
+    "FiniteRange.Games.oriented_convergence",
+    "FiniteRange.Games.max_only_convergence",
+    "FiniteRange.Games.min_only_convergence",
+    "FiniteRange.Games.bernoulli_benchmark",
+    "FiniteRange.Games.Counterexample.planar_nonconvergence",
+    "FiniteRange.Games.Counterexample.game_nonconvergence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

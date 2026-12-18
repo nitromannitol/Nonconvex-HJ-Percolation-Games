@@ -1,0 +1,15 @@
+{
+  "challenge_module": "FiniteRangeAudit.HJ.Challenge",
+  "solution_module": "FiniteRangeAudit.HJ.Solution",
+  "theorem_names": [
+    "FiniteRange.HJ.homogenization_c2",
+    "FiniteRange.HJ.trap_counterexample"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
