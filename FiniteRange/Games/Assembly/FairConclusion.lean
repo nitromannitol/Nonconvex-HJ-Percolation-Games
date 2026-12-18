@@ -2,7 +2,7 @@ import FiniteRange.Games.Assembly.ShortCommon
 import FiniteRange.Games.FairPolicyValues
 
 /-! L7 under both deviation alternatives of G1. On one field event
-all starts and slopes admit a policy for each side. The probability-one
+all starts and slopes have a policy for each side. The probability-one
 coin event may depend on the opposing policy. -/
 open MeasureTheory Filter
 namespace FiniteRange.Games
