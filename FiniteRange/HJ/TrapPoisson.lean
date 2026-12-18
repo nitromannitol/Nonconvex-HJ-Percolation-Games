@@ -21,6 +21,15 @@ abbrev CountIndex (d : ℕ) := ℕ × {B : Set (Space d) // MeasurableSet B}
   ⨆ i : {i : CountIndex d // (i.2 : Set (Space d)) ⊆ E},
     MeasurableSpace.comap (fun ω => N ω i.val) inferInstance
 
+/-- Counting data without a probability law, for the deterministic
+locality and the comparison of two realizations of the same process. -/
+structure TrapCountData (d : ℕ) (Ω : Type*) where
+  points : Ω → TrapConfiguration d
+  count : Ω → ℕ → Measure (Space d)
+  hit_count : ∀ ω m B, MeasurableSet B →
+    (count ω m B ≠ 0 ↔ (points ω m ∩ B).Nonempty)
+  locallyBounded : ∀ ω, LocallyBoundedTypes (points ω)
+
 /-- The specialization of the marked Poisson process laws used in C1
 and H2. Counts are actual counting measures, allowing multiplicities;
 their nonzero sets are exactly the observed configurations. -/
@@ -43,6 +52,10 @@ structure TrapPoissonLaw (μ : Measure Ω) (intensity : ℕ → ℝ) where
     Measure.map (fun ω (i : CountIndex d) => count ω i.1
       ((fun x => x-a) ⁻¹' (i.2 : Set (Space d)))) μ =
     Measure.map (fun ω (i : CountIndex d) => count ω i.1 i.2) μ
+
+def TrapPoissonLaw.toData {μ : Measure Ω} {intensity : ℕ → ℝ}
+    (Q : TrapPoissonLaw (d := d) μ intensity) : TrapCountData d Ω :=
+  ⟨Q.points,Q.count,Q.hit_count,Q.locallyBounded⟩
 
 /-- X8 as the locally finite, homogeneous marked-Poisson realization for
 summable intensities on the nonnegative integer types starting at two.
@@ -86,10 +99,11 @@ theorem poisson_hit_bound [IsProbabilityMeasure μ] (Q : TrapPoissonLaw (d := d)
   rw [add_comm,← ENNReal.ofReal_add (Real.exp_pos _).le hpos]
   simpa using ENNReal.ofReal_le_ofReal hex
 
+omit [MeasurableSpace Ω] in
 /-- Local measurability of every finite-radius observation of the point
 process. Joint spatial measurability follows from a countable base of
 balls; no joint measurability of a point selection is required. -/
-theorem measurable_poisson_hit_local (Q : TrapPoissonLaw (d := d) μ intensity)
+theorem measurable_count_hit_local (Q : TrapCountData d Ω)
     {E : Set (Space d)} (hE : MeasurableSet E) (m : ℕ) :
     @MeasurableSet (Ω × Space d)
       (poissonSigma (fun ω i => Q.count ω i.1 i.2) E |>.prod inferInstance)
@@ -143,5 +157,12 @@ theorem measurable_poisson_hit_local (Q : TrapPoissonLaw (d := d) μ intensity)
   rw [he]
   letI : MeasurableSpace Ω := poissonSigma (fun ω i => Q.count ω i.1 i.2) E
   exact MeasurableSet.iUnion fun i => (hA i).prod measurableSet_ball
+
+theorem measurable_poisson_hit_local (Q : TrapPoissonLaw (d := d) μ intensity)
+    {E : Set (Space d)} (hE : MeasurableSet E) (m : ℕ) :
+    @MeasurableSet (Ω × Space d)
+      ((poissonSigma (fun ω i => Q.count ω i.1 i.2) E).prod inferInstance)
+      {z | ∃ y ∈ Q.points z.1 m ∩ E, ‖y-z.2‖ < 1/4} :=
+  measurable_count_hit_local Q.toData hE m
 
 end FiniteRange.HJ
