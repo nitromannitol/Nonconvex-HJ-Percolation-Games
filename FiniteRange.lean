@@ -1,12 +1,12 @@
 import FiniteRange.Games.AgeInterpolation
 import FiniteRange.Games.AlmostAdditive
-import FiniteRange.Games.Assembly.ContactWeights
+import FiniteRange.Games.Assembly.ContactCosts
 import FiniteRange.Games.Assembly.DiscreteBarrier
 import FiniteRange.Games.Assembly.DiscreteHull
 import FiniteRange.Games.Assembly.DiscreteRingGeometry
 import FiniteRange.Games.Assembly.LowBallFailure
+import FiniteRange.Games.Assembly.Net
 import FiniteRange.Games.Assembly.OrderFailure
-import FiniteRange.Games.ColoredConcentration
 import FiniteRange.Games.Cooperation
 import FiniteRange.Games.IntermediateLimits
 import FiniteRange.Games.LineProfiles
@@ -20,9 +20,9 @@ import FiniteRange.Games.Prefix
 import FiniteRange.Games.ProjectionHeight
 import FiniteRange.Games.RayObservation
 import FiniteRange.Games.SlopeEvent
-import FiniteRange.Games.StoppedVisit
 import FiniteRange.Games.TurnTree
-import FiniteRange.Games.WordSites
+import FiniteRange.Games.VisitSign
+import FiniteRange.Games.WordTail
 import FiniteRange.Games.WordUnion
 import FiniteRange.HJ.Assembly.Delay
 import FiniteRange.HJ.Assembly.ModulusTheorem
