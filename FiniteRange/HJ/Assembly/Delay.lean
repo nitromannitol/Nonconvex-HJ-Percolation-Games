@@ -1,5 +1,5 @@
 import FiniteRange.HJ.TrapLawDelay
-import FiniteRange.HJ.TrapCounterexample
+import FiniteRange.HJ.TrapConstruction
 import FiniteRange.HJ.Assembly.SmoothKernel
 import FiniteRange.HJ.Assembly.MarkedStationary
 import FiniteRange.Shared.LipschitzApproximation
