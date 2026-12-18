@@ -23,9 +23,10 @@ theorem test_along_line {φ : SpaceTime d → ℝ} {p : Space d} {r : ℝ}
 
 /-- Every upper test of a function with a spatial Lipschitz bound has momentum
 of norm at most that bound. Only the time slice at the test point is used. -/
-theorem upper_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
+theorem upper_test_spatial_norm_local {u φ : SpaceTime d → ℝ} {p : Space d}
     {r L : ℝ} {z : SpaceTime d} (hL : 0 ≤ L)
-    (hLip : SpatialLipschitz L (fun x => u (x, z.2)))
+    (hLip : ∀ᶠ y : Space d in 𝓝 z.1,
+      |u (z.1,z.2) - u (y,z.2)| ≤ L*‖z.1-y‖)
     (hφ : HasFDerivAt φ (jet p r) z) (hm : IsLocalMax (fun y => u y - φ y) z) :
     ‖p‖ ≤ L := by
   let v : SpaceTime d := (-p, 0)
@@ -46,9 +47,13 @@ theorem upper_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
   have hmψ : IsLocalMinOn ψ (Ici 0) 0 := by
     change ∀ᶠ h in 𝓝[Ici (0 : ℝ)] 0, ψ 0 ≤ ψ h
     have hloc : ∀ᶠ h in 𝓝 (0 : ℝ), u (γ h) - φ (γ h) ≤ u (γ 0) - φ (γ 0) := hm'
-    filter_upwards [hloc.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with h hh hh0
+    have hcont : Continuous (fun h : ℝ => z.1 + h • (-p)) := by fun_prop
+    have htend : Tendsto (fun h : ℝ => z.1 + h • (-p)) (𝓝 0) (𝓝 z.1) := by
+      have hc₀ : ContinuousAt (fun h : ℝ => z.1 + h • (-p)) 0 := hcont.continuousAt
+      simpa only [zero_smul,add_zero] using hc₀.tendsto
+    filter_upwards [hloc.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin,
+      (htend.eventually hLip).filter_mono nhdsWithin_le_nhds] with h hh hh0 hLip'
     have hh0' : 0 ≤ h := hh0
-    have hLip' := hLip z.1 (z.1 + h • (-p))
     have he : ‖z.1 - (z.1 + h • (-p))‖ = h * ‖p‖ := by
       rw [show z.1 - (z.1 + h • (-p)) = -(h • (-p)) by abel,
         norm_neg, norm_smul, Real.norm_eq_abs, abs_of_nonneg hh0', norm_neg]
@@ -71,10 +76,18 @@ theorem upper_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
   have hp : 0 < ‖p‖ := hL.trans_lt h
   nlinarith [mul_pos hp (sub_pos.mpr h)]
 
-/-- Negation switches lower and upper tests, preserving the norm bound. -/
-theorem lower_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
+theorem upper_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
     {r L : ℝ} {z : SpaceTime d} (hL : 0 ≤ L)
     (hLip : SpatialLipschitz L (fun x => u (x, z.2)))
+    (hφ : HasFDerivAt φ (jet p r) z) (hm : IsLocalMax (fun y => u y - φ y) z) :
+    ‖p‖ ≤ L :=
+  upper_test_spatial_norm_local hL (Eventually.of_forall (hLip z.1)) hφ hm
+
+/-- Negation switches lower and upper tests, preserving the norm bound. -/
+theorem lower_test_spatial_norm_local {u φ : SpaceTime d → ℝ} {p : Space d}
+    {r L : ℝ} {z : SpaceTime d} (hL : 0 ≤ L)
+    (hLip : ∀ᶠ y : Space d in 𝓝 z.1,
+      |u (z.1,z.2) - u (y,z.2)| ≤ L*‖z.1-y‖)
     (hφ : HasFDerivAt φ (jet p r) z) (hm : IsLocalMin (fun y => u y - φ y) z) :
     ‖p‖ ≤ L := by
   have hjet : -(jet p r) = jet (-p) (-r) := by
@@ -84,17 +97,24 @@ theorem lower_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
     ring
   have hφ' := hφ.neg
   rw [hjet] at hφ'
-  have hLip' : SpatialLipschitz L (fun x => -u (x, z.2)) := by
-    intro x y
-    rw [show -u (x, z.2) - -u (y, z.2) = -(u (x, z.2) - u (y, z.2)) by ring,
-      abs_neg]
-    exact hLip x y
+  have hLip' : ∀ᶠ y : Space d in 𝓝 z.1,
+      |-u (z.1,z.2) - -u (y,z.2)| ≤ L*‖z.1-y‖ := by
+    filter_upwards [hLip] with y hy
+    rw [show -u (z.1,z.2) - -u (y,z.2) = -(u (z.1,z.2) - u (y,z.2)) by ring,abs_neg]
+    exact hy
   have hm' : IsLocalMax (fun y => -u y - (-φ y)) z := by
     rw [show (fun y => -u y - (-φ y)) = (fun y => -(u y - φ y)) by
       funext y; ring]
     exact hm.neg
-  have h := upper_test_spatial_norm hL hLip' hφ' hm'
+  have h := upper_test_spatial_norm_local hL hLip' hφ' hm'
   simpa using h
+
+theorem lower_test_spatial_norm {u φ : SpaceTime d → ℝ} {p : Space d}
+    {r L : ℝ} {z : SpaceTime d} (hL : 0 ≤ L)
+    (hLip : SpatialLipschitz L (fun x => u (x, z.2)))
+    (hφ : HasFDerivAt φ (jet p r) z) (hm : IsLocalMin (fun y => u y - φ y) z) :
+    ‖p‖ ≤ L :=
+  lower_test_spatial_norm_local hL (Eventually.of_forall (hLip z.1)) hφ hm
 
 /-- The temporal derivative at a contact is the temporal slope when the
 function is affine in time. -/
