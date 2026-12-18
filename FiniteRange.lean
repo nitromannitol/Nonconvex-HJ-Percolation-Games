@@ -7,12 +7,12 @@ import FiniteRange.Games.Route
 import FiniteRange.Games.Steering
 import FiniteRange.HJ.ConeComparison
 import FiniteRange.HJ.CylinderComparison
+import FiniteRange.HJ.Perron
 import FiniteRange.HJ.TrapComparison
 import FiniteRange.HJ.TrapField
 import FiniteRange.HJ.TrapLimits
-import FiniteRange.Shared.Amplify
+import FiniteRange.Shared.Annulus
 import FiniteRange.Shared.ContactDecay
 import FiniteRange.Shared.Escaping
 import FiniteRange.Shared.HJBound
-import FiniteRange.Shared.LowSlope
 import FiniteRange.Shared.SlopeList
