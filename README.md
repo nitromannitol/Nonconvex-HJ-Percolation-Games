@@ -3,29 +3,30 @@
 [![CI](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/build.yml)
 [![Comparator audit](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/comparator.yml)
 
-A machine-checked **Lean 4** formalization of two papers:
+A Lean 4 formalization of the papers
 
-> **HJ.** *Homogenization of nonconvex Hamilton–Jacobi equations under finite-range dependence*.
-> AI-generated manuscript, not yet posted.
+> **HJ.** [*Homogenization of nonconvex Hamilton–Jacobi equations under finite-range dependence*](paper/finite-range.pdf).
+> AI-generated manuscript, unpublished.
 >
-> **Games.** *Convergence and oscillation in percolation games*.
-> AI-generated manuscript, not yet posted.
+> **Games.** [*Convergence and oscillation in percolation games*](paper/percolation-games.pdf).
+> AI-generated manuscript, unpublished.
 
-The first paper studies Hamilton–Jacobi equations in a stationary random medium.
-It proves almost sure homogenization in every dimension at least two, without convexity, when the Hamiltonian is uniformly coercive and has a finite range of dependence, and shows that it can fail without coercivity.
-The second paper studies zero-sum games on the lattice with finitely dependent random payoffs.
-It proves that the value per turn converges under several conditions, and constructs a game with independent payoffs whose values oscillate.
-Lean proves every numbered result of both papers; twelve published theorems enter as explicit hypotheses and are not proved here (see [What is assumed](#what-is-assumed)).
+The first paper proves almost sure homogenization of Hamilton–Jacobi equations whose random Hamiltonian is uniformly coercive, not necessarily convex, and has a finite range of dependence, in every dimension at least two.
+The second paper proves that the value per turn of a zero-sum lattice game with finitely dependent random payoffs converges under several conditions, and gives a game with independent payoffs where it oscillates.
+Every numbered result of both papers is proved in Lean, with no `sorry` and only the standard axioms.
+Twelve theorems from the literature, six for each paper, are not proved here; the Lean theorems that use them take them as explicit hypotheses (see [What is assumed](#what-is-assumed)).
 
-## The Hamilton–Jacobi paper
+## The papers
+
+### Hamilton–Jacobi equations in a random medium
 
 Let $H(p,x)=H(p,x,\omega)$ be a random continuous function of the momentum $p\in\mathbb R^d$ and the position $x\in\mathbb R^d$.
 For $\varepsilon>0$ and a uniformly continuous initial datum $g$, let $u^\varepsilon$ be the viscosity solution of
 
 $$u^\varepsilon_t+H(Du^\varepsilon,x/\varepsilon)=0\quad\text{in }\mathbb R^d\times(0,\infty),\qquad u^\varepsilon(\cdot,0)=g,$$
 
-uniformly continuous on every strip $\mathbb R^d\times[0,T]$.
-*Homogenization* means that $u^\varepsilon$ converges, as $\varepsilon\to0$, to the solution of a deterministic equation $u_t+\bar H(Du)=0$.
+that is uniformly continuous on every strip $\mathbb R^d\times[0,T]$.
+*Homogenization* means that, as $\varepsilon\to0$, $u^\varepsilon$ converges to the solution of a deterministic equation $u_t+\bar H(Du)=0$ with the same initial datum.
 The hypotheses are:
 
 - (H1) on each momentum ball, $H$ is Lipschitz in $p$ and uniformly continuous in $x$, with deterministic constants;
@@ -34,31 +35,35 @@ The hypotheses are:
 - (H4) finite range of dependence: the restrictions of $H$ to two Borel sets at distance greater than a fixed $\rho$ are independent.
 
 No convexity in $p$ is assumed.
-Ziliotto (2017) showed that in the plane homogenization can fail for coercive stationary ergodic Hamiltonians.
+In the plane, Ziliotto (2017) constructed coercive stationary ergodic Hamiltonians for which homogenization fails.
 
 **Theorem 1.1.** Let $d\ge2$ and assume (H1)–(H4).
 There are a deterministic, locally Lipschitz, coercive function $\bar H$ and an event of probability one with the following property.
 On this event, for every uniformly continuous $g$, the solutions $u^\varepsilon$ converge locally uniformly on $\mathbb R^d\times[0,\infty)$ to the solution of $u_t+\bar H(Du)=0$, $u(\cdot,0)=g$.
 
 Let $S_t$ be the solution operator at $\varepsilon=1$ and $\ell_p(x)=p\cdot x$.
-The proof studies the decrease per unit time of a plane, $b_t(x,p)=(\ell_p(x)-S_t\ell_p(x))/t$.
+The decrease per unit time of a plane is $b_t(x,p)=(\ell_p(x)-S_t\ell_p(x))/t$.
+The proof compares two thresholds for $b_t(0,p)$.
 Fix an integer $\ell\ge1$.
-The upper threshold $U(p)$ is the infimum of the levels $a$ such that $\mathbb P(b_t(0,p)>a)\le\exp(-A(\log t)^\ell)$ for every $A>0$ and all large $t$.
-The lower threshold $V(p)$ is defined in the same way from below.
+The upper threshold $U(p)$ is the infimum of the levels $a$ such that, for every $A>0$, $\mathbb P(b_t(0,p)>a)\le\exp(-A(\log t)^\ell)$ for all large $t$.
+The lower threshold $V(p)$ is the supremum of the levels $a$ with the same bound on $\mathbb P(b_t(0,p)<a)$.
 The proof shows that $V=U$, and $\bar H$ is their common value.
 
 **Theorem 1.2.** For every $d\ge1$ there is a smooth random Hamiltonian with values in $[0,1]$ that satisfies (H1), (H3) and (H4), but not (H2), such that almost surely $\liminf_{t\to\infty}b_t(0,0)=0$ and $\limsup_{t\to\infty}b_t(0,0)=1$.
+
 For zero initial data $u^\varepsilon(0,1)=-b_{1/\varepsilon}(0,0)$, so the solutions do not converge at $(0,1)$.
 
-## The percolation games paper
+### Percolation games
 
 A token moves on $\mathbb Z^d$.
 On each turn Max chooses an action $i\in I$ and Min an action $j\in J$, from finite sets.
 Min pays Max $g(x,i,j)$, where $x$ is the current site, and the token moves to $x+q(i,j)$ for a fixed displacement array $q$.
 The payoff vectors $(g(x,i,j))_{i,j}$ form a bounded stationary random field with a finite range of dependence, and both players see the whole field.
-Three rules decide who announces first: always Max, always Min, or a public fair coin on each turn.
+One of three rules decides who announces first: always Max, always Min, or a public fair coin on each turn.
+The second player sees the first player's choice.
 For a tilt $p$ the reward on a turn is $g(x,i,j)-p\cdot q(i,j)$.
-Let $b_n(x,p)$ be the value of the $n$-turn game started at $x$, divided by $n$, and $d_\lambda(x,p)$ the value with weights $\lambda(1-\lambda)^k$ on the turns.
+Let $b_n(x,p)$ be the value of the total reward over $n$ turns from $x$, divided by $n$.
+Let $d_\lambda(x,p)$ be the value when turn $k+1$ has weight $\lambda(1-\lambda)^k$.
 Let $L$ be the lattice generated by the displacements and $E$ its real span.
 
 **Theorem 1.1.** Fix a rule and suppose that $L$ has positive rank. Suppose that one of the following holds:
@@ -82,7 +87,7 @@ With Max choosing first this is the planar example in Question 1 of Garnier and 
 
 ## The main theorems in Lean
 
-| Paper | Lean declaration | File | Outside results assumed |
+| Paper | Lean declaration | File | Results from other works used |
 | --- | --- | --- | --- |
 | HJ Theorem 1.1 | `FiniteRange.HJ.homogenization_c2` | [`HJ/Assembly/C2Reduction.lean`](FiniteRange/HJ/Assembly/C2Reduction.lean) | Perron, stability, cone comparison, smoothing, affine reduction |
 | HJ Theorem 1.2 | `FiniteRange.HJ.trap_counterexample` | [`HJ/Assembly/Noncoercive.lean`](FiniteRange/HJ/Assembly/Noncoercive.lean) | Perron, stability, Poisson processes |
@@ -104,14 +109,17 @@ The solutions come from an evolution `F ω`, which maps a time and an initial da
 `SolvesCauchy` says that it solves the equation, and `Homogenizes (F ω) U` says that the rescaled solutions converge to the solution of the effective equation for every uniformly continuous datum.
 `AffineConclusion` collects the properties of $\bar H$ and the uniform estimate for affine data.
 In the game theorems, `StandingHypotheses μ g M` says that the payoff field is measurable, bounded by `M`, stationary and of finite range.
+`LinearVisits` is hypothesis 1 of Theorem 1.1, and `linearVisits_of_pathwise` derives it from one visiting strategy that is fast for every order of announcements.
 `GameConvergence` is the conclusion of Theorem 1.1: a Lipschitz limit `h`, almost sure uniform convergence of both values, and convergence in every $L^a$.
 `StrongDeviations` and `ExponentialDeviations` are the two deviation bounds, and `CounterexampleAt` is the conclusion of Theorem 1.2.
 
 ## All numbered results
 
+The Hamilton–Jacobi paper has nine numbered results and the games paper eight.
 Each row names one declaration; a result with several parts has one row per part.
+The main theorems are in the table above.
 
-**Hamilton–Jacobi paper** (Theorems 1.1 and 1.2 are in the table above).
+**Hamilton–Jacobi paper.**
 
 | Paper | Lean declaration | Content |
 | --- | --- | --- |
@@ -120,7 +128,7 @@ Each row names one declaration; a result with several parts has one row per part
 | Lemma 2.1 (i) | `FiniteRange.Shared.AffineLaw.upper_later` | Let $f>U$ be continuous on a compact set of slopes. The probability that $b_s(x,q)>f(q)$ for some time $s\ge t$, position $\lvert x\rvert\le\beta s^\nu$ and slope $q$ in the set is at most $\exp(-A(\log t)^\ell)$ for every $A$ and all large $t$. |
 | Lemma 2.1 (ii) | `FiniteRange.Shared.AffineLaw.lower_later` | The same for $b_s(x,q)<f(q)$, where $f<V$. |
 | Proposition 2.2, tangent slopes | `FiniteRange.HJ.tangent_limit` | $b_t(0,p)\to U(p)$ in probability when $p$ lies on the boundary of a ball of slopes on which $U<U(p)$. |
-| Proposition 2.2 | `FiniteRange.Shared.active_upper` | From the tangent case: $b_t(0,p)\to U(p)$ in probability whenever $U$ varies on every neighborhood of $p$. |
+| Proposition 2.2 | `FiniteRange.Shared.active_upper` | If $U$ varies on every neighborhood of $p$, then $b_t(0,p)\to U(p)$ in probability, given the tangent case of the previous row. |
 | Proposition 2.2, for $V$ | `FiniteRange.Shared.active_lower` | The same for $V$. |
 | Proposition 2.3 | `FiniteRange.HJ.boundary_body` | A compact strictly convex body around $p$ with $V<a$ and $U\ge b$ on its boundary. |
 | Lemma 2.4 | `FiniteRange.HJ.affine_equality` | $V=U$ for every $\ell\ge1$. |
@@ -129,7 +137,10 @@ Each row names one declaration; a result with several parts has one row per part
 | Lemma 3.2 (i) | `FiniteRange.HJ.EvolutionData.law` | The moduli of $b_t$ in space, time and slope, together with its stationarity and boundedness. |
 | Lemma 3.2 (ii), range | `FiniteRange.HJ.realized_plane_range` | $b_t(x,p)$ lies between the extremes of $H(p,\cdot)$. |
 
-**Percolation games paper** (Theorems 1.1, 1.2 and Corollary 1.3 are in the table above).
+The declaration for Proposition 2.5 takes Perron's method, stability and comparison in a cone as hypotheses, and those for Lemmas 3.1 and 3.2 (i) take comparison in a cone.
+The other rows take no result from other works.
+
+**Percolation games paper.**
 
 | Paper | Lean declaration | Content |
 | --- | --- | --- |
@@ -140,15 +151,15 @@ Each row names one declaration; a result with several parts has one row per part
 | Lemma 5.1 | `FiniteRange.Games.TranslateModel.low_rings` | Around every center there is a radius at which the values at the listed slopes are low on a whole annulus. |
 | Proposition 6.1 | `FiniteRange.Games.stationary_line_qualitative_from_positive_means` | On a line, a one-sided bound on the increments of the discounted values gives the convergence of Theorem 1.1. |
 
-The numbered results and the steps of their proofs form 74 statements, 33 from the first paper and 41 from the second.
-Lean proves all of them: 33 use no outside result, 40 use one or more of the results below, and one is the setting of the first paper.
+The declaration for Proposition 6.1 takes the pointwise ergodic theorem as a hypothesis.
+The other rows take no result from other works.
 
 ## What is assumed
 
 The following published theorems are not proved here.
 Each is a Lean proposition stating the theorem in the form used, and every theorem that needs it takes a proof of that proposition as a hypothesis.
 The comparator challenges carry the same hypotheses.
-A human check that each Lean statement matches its source is pending.
+The match between each Lean statement and its source has not been checked by a human.
 
 **Hamilton–Jacobi paper.** Theorem 1.1 uses the first five and Theorem 1.2 uses the first two and the last.
 
@@ -178,9 +189,9 @@ A human check that each Lean statement matches its source is pending.
 
 ## Checking the proofs
 
-- **No `sorry`.** The library contains no `sorry`, `admit` or `axiom`, and CI checks this on every push.
+- **No `sorry`.** The library contains no `sorry`, `admit` or `axiom`, and CI checks this.
 - **Standard axioms only.** [`Audit.lean`](Audit.lean) visits all 7733 declarations of the library and checks that each depends only on `propext`, `Classical.choice` and `Quot.sound`.
-- **Independent check of the statements.** [`FiniteRangeAudit/HJ/Challenge.lean`](FiniteRangeAudit/HJ/Challenge.lean) and [`FiniteRangeAudit/Games/Challenge.lean`](FiniteRangeAudit/Games/Challenge.lean) restate the eleven theorems of the first table, with the same hypotheses. They import only Mathlib and verbatim copies, under [`FiniteRangeAudit/Vocabulary`](FiniteRangeAudit/Vocabulary), of every definition the statements use. The matching `Solution.lean` files import the library. [leanprover/comparator](https://github.com/leanprover/comparator) checks that each pair states the same theorems with the same definitions, that the proofs use only the standard axioms, and that both the Lean kernel and the independent nanoda kernel accept them.
+- **Independent check of the statements.** [`FiniteRangeAudit/HJ/Challenge.lean`](FiniteRangeAudit/HJ/Challenge.lean) and [`FiniteRangeAudit/Games/Challenge.lean`](FiniteRangeAudit/Games/Challenge.lean) restate the eleven theorems of the first table, with the same hypotheses. They import only Mathlib and verbatim copies, under [`FiniteRangeAudit/Vocabulary`](FiniteRangeAudit/Vocabulary), of every definition the statements use. The matching `Solution.lean` files import the library. [leanprover/comparator](https://github.com/leanprover/comparator) checks that each pair states the same theorems with the same definitions and that the proofs use only the standard axioms. Both the Lean kernel and the independent nanoda kernel must accept the proofs.
 - **Continuous integration.** The **CI** workflow builds the library, checks for `sorry` and runs the axiom audit. The **Comparator** workflow runs the two comparator pairs. Both run on every push to `main` that changes more than Markdown files.
 
 ## Building
@@ -207,6 +218,7 @@ The comparator itself is run as in [`.github/workflows/comparator.yml`](.github/
 | [`FiniteRange.lean`](FiniteRange.lean) | Imports the whole library |
 | [`Audit.lean`](Audit.lean) | The axiom audit |
 | [`FiniteRangeAudit`](FiniteRangeAudit) | The comparator pairs |
+| [`paper`](paper) | The two papers as PDFs |
 | [`.github/workflows`](.github/workflows) | The CI and Comparator workflows |
 
 ## How this was built
