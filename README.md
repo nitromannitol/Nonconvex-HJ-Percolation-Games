@@ -1,7 +1,7 @@
 # Nonconvex Hamilton–Jacobi homogenization under finite-range dependence, and convergence and oscillation in percolation games
 
-[![CI](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games-dev/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games-dev/actions/workflows/build.yml)
-[![Comparator audit](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games-dev/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games-dev/actions/workflows/comparator.yml)
+[![CI](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/build.yml)
+[![Comparator audit](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Nonconvex-HJ-Percolation-Games/actions/workflows/comparator.yml)
 
 A machine-checked **Lean 4** formalization of two papers:
 
