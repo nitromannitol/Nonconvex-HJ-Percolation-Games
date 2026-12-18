@@ -159,7 +159,7 @@ theorem ray_contact_observation
     have herror : k*‖v‖^2/(2*a) < β*h := by
       calc
         _ ≤ r*M^2*h^2/(2*a) := div_le_div_of_nonneg_right hnom (by positivity)
-        _ < β*h := by dsimp [a]; convert hgap using 2 <;> ring
+        _ < β*h := by dsimp [a]; convert hgap using 2; ring
     change w (z+v)-w z-plane (rayMomentum center k a z) v ≤ _ at htest'
     linarith
   have hbasep : ∀ ζ : Space d, ‖ζ‖ ≤ R → plane p ζ - 3*u*‖ζ‖ ≤ w ζ := by
