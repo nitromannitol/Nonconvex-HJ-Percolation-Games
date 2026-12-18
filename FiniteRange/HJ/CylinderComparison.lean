@@ -136,25 +136,33 @@ theorem lowerTestMomentum_of_lipschitz {D : Set (SpaceTime d)}
   intro z hz φ p r hφ hm
   exact lower_test_spatial_norm hL (hLip z hz) hφ hm
 
+/-- General bounded spatial cylinders allow independent spatial radius and
+terminal time, needed for comparison of unbounded data. -/
+def boundedOpenCylinder (center : Space d) (R T : ℝ) : Set (SpaceTime d) :=
+  Metric.ball center R ×ˢ Set.Ioo 0 T
+
+def boundedClosedCylinder (center : Space d) (R T : ℝ) : Set (SpaceTime d) :=
+  Metric.closedBall center R ×ˢ Set.Icc 0 T
+
 /-- D1 on a bounded cylinder before the top for upper semicontinuous
 subsolutions and lower semicontinuous supersolutions. The uniform spatial
 modulus needs only hold on the upper or lower test momentum set. -/
-theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d))
+theorem bounded_cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d))
     (hH : UniformSpatialContinuityOn H Q)
-    (center : Space d) (T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
-    (hu : UpperSemicontinuousOn u (closedCylinder center T))
-    (hw : LowerSemicontinuousOn w (closedCylinder center T))
-    (hsub : IsSubsolution H (openCylinder center T) u)
-    (hsup : IsSupersolution H (openCylinder center T) w)
-    (hbase : ∀ y ∈ Metric.closedBall center T, u (y, 0) ≤ w (y, 0))
-    (hside : ∀ y : Space d, ‖y - center‖ = T → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s))
-    (hmomentum : UpperTestMomentum u (openCylinder center T) Q ∨
-      LowerTestMomentum w (openCylinder center T) Q) :
-    ∀ z ∈ closedCylinder center T, z.2 < T → u z ≤ w z := by
+    (center : Space d) (R T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
+    (hu : UpperSemicontinuousOn u (boundedClosedCylinder center R T))
+    (hw : LowerSemicontinuousOn w (boundedClosedCylinder center R T))
+    (hsub : IsSubsolution H (boundedOpenCylinder center R T) u)
+    (hsup : IsSupersolution H (boundedOpenCylinder center R T) w)
+    (hbase : ∀ y ∈ Metric.closedBall center R, u (y, 0) ≤ w (y, 0))
+    (hside : ∀ y : Space d, ‖y - center‖ = R → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s))
+    (hmomentum : UpperTestMomentum u (boundedOpenCylinder center R T) Q ∨
+      LowerTestMomentum w (boundedOpenCylinder center R T) Q) :
+    ∀ z ∈ boundedClosedCylinder center R T, z.2 < T → u z ≤ w z := by
   intro z₀ hz₀ ht₀
   by_contra! hbad
-  let K := closedCylinder center T
-  have hK : IsCompact K := (isCompact_closedBall center T).prod isCompact_Icc
+  let K := boundedClosedCylinder center R T
+  have hK : IsCompact K := (isCompact_closedBall center R).prod isCompact_Icc
   have hz₀' : z₀ ∈ K := hz₀
   let ζ := (u z₀ - w z₀) / 2
   have hζ : 0 < ζ := by dsimp [ζ]; linarith
@@ -188,15 +196,15 @@ theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d)
     dsimp [τ]
     linarith
   have hτz : z₀.2 ≤ τ := by dsimp [τ]; linarith
-  let K' : Set (SpaceTime d) := Metric.closedBall center T ×ˢ Set.Icc 0 τ
-  have hK' : IsCompact K' := (isCompact_closedBall center T).prod isCompact_Icc
+  let K' : Set (SpaceTime d) := Metric.closedBall center R ×ˢ Set.Icc 0 τ
+  have hK' : IsCompact K' := (isCompact_closedBall center R).prod isCompact_Icc
   have hKK : K' ⊆ K := fun _ ha => ⟨ha.1, ha.2.1, ha.2.2.trans hτT.le⟩
   have hz₀'' : z₀ ∈ K' := ⟨hz₀.1, hz₀.2.1, hτz⟩
   have hcut : B + 1 ≤ α / κ := by
     apply (le_div_iff₀ hκ).mpr
     have hh := (le_div_iff₀ (show 0 < B + 1 by linarith)).mp hκ₂
     nlinarith
-  let Boundary : Set (SpaceTime d) := {z | z.2 = 0 ∨ ‖z.1 - center‖ = T}
+  let Boundary : Set (SpaceTime d) := {z | z.2 = 0 ∨ ‖z.1 - center‖ = R}
   have hBc : IsClosed Boundary :=
     (isClosed_eq continuous_snd continuous_const).union
       (isClosed_eq (continuous_fst.sub continuous_const).norm continuous_const)
@@ -292,11 +300,11 @@ theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d)
       topPenalty α T x - topPenalty α T y at hpositive
     linarith
   obtain ⟨hxB, hyB⟩ := hBclose x hxK y hyK (hdist.trans_le hδB') hgap.le
-  have hxn : ‖x.1 - center‖ < T := by
-    have hle : ‖x.1 - center‖ ≤ T := by simpa [Metric.mem_closedBall, dist_eq_norm] using hx.1
+  have hxn : ‖x.1 - center‖ < R := by
+    have hle : ‖x.1 - center‖ ≤ R := by simpa [Metric.mem_closedBall, dist_eq_norm] using hx.1
     exact lt_of_le_of_ne hle (fun he => hxB (Or.inr he))
-  have hyn : ‖y.1 - center‖ < T := by
-    have hle : ‖y.1 - center‖ ≤ T := by simpa [Metric.mem_closedBall, dist_eq_norm] using hy.1
+  have hyn : ‖y.1 - center‖ < R := by
+    have hle : ‖y.1 - center‖ ≤ R := by simpa [Metric.mem_closedBall, dist_eq_norm] using hy.1
     exact lt_of_le_of_ne hle (fun he => hyB (Or.inr he))
   have hxt0 : 0 < x.2 := lt_of_le_of_ne hx.2.1 (fun he => hxB (Or.inl he.symm))
   have hyt0 : 0 < y.2 := lt_of_le_of_ne hy.2.1 (fun he => hyB (Or.inl he.symm))
@@ -314,7 +322,7 @@ theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d)
     change ζ < u x - w y - quadraticPenalty ε y x -
       topPenalty α T x - topPenalty α T y at hpositive
     linarith
-  let Kopen : Set (SpaceTime d) := Metric.ball center T ×ˢ Set.Ioo 0 τ
+  let Kopen : Set (SpaceTime d) := Metric.ball center R ×ˢ Set.Ioo 0 τ
   have hKo : IsOpen Kopen := Metric.isOpen_ball.prod isOpen_Ioo
   have hKoK : Kopen ⊆ K' := fun z hz =>
     ⟨Metric.ball_subset_closedBall hz.1, hz.2.1.le, hz.2.2.le⟩
@@ -343,9 +351,9 @@ theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d)
       topPenalty α T y at hh
     rw [quadraticPenalty_comm ε x a, quadraticPenalty_comm ε x y] at hh
     linarith
-  have hxo : x ∈ openCylinder center T :=
+  have hxo : x ∈ boundedOpenCylinder center R T :=
     ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hxn, hxt0, hxtτ.trans hτT⟩
-  have hyo : y ∈ openCylinder center T :=
+  have hyo : y ∈ boundedOpenCylinder center R T :=
     ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hyn, hyt0, hytτ.trans hτT⟩
   have hineq := doubling_viscosity_inequality hε hxo hyo (hxtτ.trans hτT)
     (hytτ.trans hτT) hsub hsup hm hn
@@ -376,6 +384,22 @@ theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d)
     exact div_le_div_of_nonneg_left hα.le (sq_pos_of_pos (sub_pos.mpr (hytτ.trans hτT)))
       (pow_le_pow_left₀ (sub_nonneg.mpr (hytτ.trans hτT).le) (by linarith) 2)
   linarith [div_pos hα (sq_pos_of_pos hT)]
+
+/-- Equal spatial radius and horizon, as in the exact trap comparison. -/
+theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d))
+    (hH : UniformSpatialContinuityOn H Q)
+    (center : Space d) (T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
+    (hu : UpperSemicontinuousOn u (closedCylinder center T))
+    (hw : LowerSemicontinuousOn w (closedCylinder center T))
+    (hsub : IsSubsolution H (openCylinder center T) u)
+    (hsup : IsSupersolution H (openCylinder center T) w)
+    (hbase : ∀ y ∈ Metric.closedBall center T, u (y, 0) ≤ w (y, 0))
+    (hside : ∀ y : Space d, ‖y - center‖ = T → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s))
+    (hmomentum : UpperTestMomentum u (openCylinder center T) Q ∨
+      LowerTestMomentum w (openCylinder center T) Q) :
+    ∀ z ∈ closedCylinder center T, z.2 < T → u z ≤ w z :=
+  bounded_cylinder_comparison_before_top_on H Q hH center T T hT u w hu hw
+    hsub hsup hbase hside hmomentum
 
 /-- A uniform spatial modulus over all momenta makes the momentum condition
 automatic. -/
