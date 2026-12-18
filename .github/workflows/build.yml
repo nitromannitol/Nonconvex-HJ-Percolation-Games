@@ -1,0 +1,50 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Reclaim runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell || true
+          df -h /
+
+      - name: Set up Lean and fetch the Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          use-mathlib-cache: true
+
+      - name: Build the library
+        run: lake build
+
+      - name: No sorry, admit or axiom declarations
+        run: |
+          if grep -rn --include='*.lean' -E '\bsorry\b|\badmit\b|^[[:space:]]*axiom[[:space:]]' FiniteRange FiniteRange.lean Audit.lean; then
+            echo "Found sorry, admit or an axiom declaration"; exit 1
+          fi
+
+      - name: Axiom audit
+        run: |
+          lake env lean Audit.lean 2>&1 | tee audit.log
+          grep -E 'unexpected dependencies 0$' audit.log
