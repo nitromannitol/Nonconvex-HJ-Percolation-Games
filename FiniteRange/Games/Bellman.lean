@@ -150,7 +150,7 @@ theorem matrixValue_affine (rule : Rule) (s c : ℝ) (hs : 0 ≤ s) (pay : I →
 
 @[simp] theorem matrixValue_const (rule : Rule) (c : ℝ) :
     matrixValue rule (fun (_ : I) (_ : J) => c) = c := by
-  cases rule <;> simp [matrixValue, maxFirstValue, minFirstValue] <;> ring
+  cases rule <;> simp [matrixValue, maxFirstValue, minFirstValue]
 
 theorem matrixValue_add_const (rule : Rule) (pay : I → J → ℝ) (c : ℝ) :
     matrixValue rule (fun i j => pay i j + c) = matrixValue rule pay + c := by
