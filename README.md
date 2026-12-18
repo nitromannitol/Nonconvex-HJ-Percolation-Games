@@ -212,5 +212,5 @@ The comparator itself is run as in [`.github/workflows/comparator.yml`](.github/
 ## How this was built
 
 Both papers are AI-generated.
-The Lean code was written with AI assistance, using OpenAI GPT models (Codex) for the library and Anthropic models for the comparator files and this README, under the direction of Ahmed Bou-Rabee.
+The Lean code was written with AI assistance, using models from OpenAI (GPT) and Anthropic (Claude), under the direction of Ahmed Bou-Rabee.
 Every proof is checked by the Lean kernel.
