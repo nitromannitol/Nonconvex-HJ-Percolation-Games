@@ -8,13 +8,11 @@ import FiniteRange.Games.Prefix
 import FiniteRange.Games.Stationarity
 import FiniteRange.Games.Tilt
 import FiniteRange.Games.TurnTree
-import FiniteRange.HJ.ContactCompact
-import FiniteRange.HJ.FinitePropagation
-import FiniteRange.HJ.PerronSolution
-import FiniteRange.HJ.Symmetries
+import FiniteRange.HJ.AffineRestriction
+import FiniteRange.HJ.CauchyComparison
 import FiniteRange.HJ.TrapComparison
 import FiniteRange.HJ.TrapField
 import FiniteRange.HJ.TrapLimits
+import FiniteRange.Shared.AffineTheorem
 import FiniteRange.Shared.GameNonconvergence
 import FiniteRange.Shared.HJBound
-import FiniteRange.Shared.TangentLimit

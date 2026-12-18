@@ -79,12 +79,12 @@ theorem tangent_limit (h : AffineLaw μ (affineField S)) (hl : l ≠ 0)
   refine contact_threshold hl h (hdata.bounds c ⟨hca',hca⟩) hu hq hqP
     (lt_of_lt_of_le (hsub q hqQ) (sub_le_self _ hβ.le)) hρ
     (fun s hs i => hdata.localContact _ (mul_pos hM hs) _ (hcs i) c q)
-    (fun s hs i => hdata.statContact _ (mul_pos hM hs) _ (hcs i) c q)
+    (fun s hs i => hdata.statContact _ (mul_pos hM hs) _ (hcs i) c q hqP)
     (fun s hs x => hdata.statSlope s hs c q x hqP) ?_
   refine hi.mono fun s hs => (mul_le_mul_of_nonneg_left hs (by positivity :
     0 ≤ 2*coverBase d^2)).trans ?_
   unfold ε
   field_simp
-  <;> norm_num
+  norm_num
 
 end FiniteRange.HJ

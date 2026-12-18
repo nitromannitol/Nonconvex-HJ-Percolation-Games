@@ -14,7 +14,7 @@ structure ContactData (μ : Measure Ω) (S : Ω → Evolution d) (H : Ω → Ham
   localPlane : PlaneLocal S H (witnessCap p C) M
   localContact : ∀ R > 0, ∀ v > 0, ∀ c q x, MeasurableSet[restrictionSigma H (closedBall x (2*R))]
     (contactEvent (fun ω => affineDecrease (S ω)) M (witnessCap p C) R v c q x)
-  statContact : ∀ R > 0, ∀ v > 0, ∀ c q x,
+  statContact : ∀ R > 0, ∀ v > 0, ∀ c q, ‖q‖ ≤ witnessCap p C → ∀ x,
     μ.real (contactEvent (fun ω => affineDecrease (S ω)) M (witnessCap p C) R v c q x) =
     μ.real (contactEvent (fun ω => affineDecrease (S ω)) M (witnessCap p C) R v c q 0)
   statSlope : ∀ s > 0, ∀ c q x, ‖q‖ ≤ witnessCap p C →
