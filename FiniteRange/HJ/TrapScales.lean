@@ -114,7 +114,7 @@ theorem trap_void_error_summable {d : ℕ} (hd : 1 ≤ d) {a : ℝ} (ha : 0 < a)
     calc
       _ ≤ (m : ℝ) ^ d * r * (2 / (a * r) ^ 2) :=
         mul_le_mul_of_nonneg_left heb (by positivity)
-      _ = _ := by field_simp <;> ring
+      _ = _ := by field_simp
 
 /-- The exact form of the exceptional probability upper bound in H2
 is summable. -/
