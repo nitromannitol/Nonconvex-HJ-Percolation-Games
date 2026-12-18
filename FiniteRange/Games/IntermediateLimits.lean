@@ -96,6 +96,36 @@ theorem average_increment_tends_zero (G : Game X I J) (rule : Rule) {M : ℝ}
   filter_upwards [eventually_gt_atTop 0] with n hn
   simpa only [Nat.cast_succ,Nat.cast_zero,Nat.cast_one,zero_add,mul_one] using G.average_age_bound rule hpay hn 1 x
 
+/-- Both evaluations of the actual game have every intermediate
+cluster value separately, once their endpoint subsequences are given. -/
+theorem intermediate_evaluation_clusters (G : Game X I J) (rule : Rule) {M : ℝ}
+    (hM : 0≤M) (hpay : ∀ x i j, |G.reward x i j|≤M) (x : X)
+    (s t : ℕ→ℕ) (hs : StrictMono s) (ht : StrictMono t)
+    (hlo : Tendsto (fun j => G.average rule (s j) x) atTop (𝓝 (1/2)))
+    (hhi : Tendsto (fun j => G.average rule (t j) x) atTop (𝓝 1))
+    (hdlo : Tendsto (fun j => G.discountValue rule (1/(s j:ℝ)) x) atTop (𝓝 (1/2)))
+    (hdhi : Tendsto (fun j => G.discountValue rule (1/(t j:ℝ)) x) atTop (𝓝 1))
+    (c : ℝ) (hc : 1/2≤c) (hc' : c≤1) :
+    MapClusterPt c atTop (fun n => G.average rule n x) ∧
+      MapClusterPt c (𝓝[>] (0:ℝ)) (fun r => G.discountValue rule r x) := by
+  have ha : MapClusterPt (1/2:ℝ) atTop (fun n => G.average rule n x) :=
+    hlo.mapClusterPt.of_comp hs.tendsto_atTop
+  have hb : MapClusterPt (1:ℝ) atTop (fun n => G.average rule n x) :=
+    hhi.mapClusterPt.of_comp ht.tendsto_atTop
+  have invtop (u : ℕ→ℕ) (hu : StrictMono u) : Tendsto (fun j => 1/(u j:ℝ)) atTop (𝓝[>] (0:ℝ)) := by
+    simp only [one_div]
+    exact tendsto_inv_atTop_nhdsGT_zero.comp (tendsto_natCast_atTop_atTop.comp hu.tendsto_atTop)
+  have hda : MapClusterPt (1/2:ℝ) (𝓝[>] (0:ℝ)) (fun r => G.discountValue rule r x) :=
+    hdlo.mapClusterPt.of_comp (invtop s hs)
+  have hdb : MapClusterPt (1:ℝ) (𝓝[>] (0:ℝ)) (fun r => G.discountValue rule r x) :=
+    hdhi.mapClusterPt.of_comp (invtop t ht)
+  rcases hc.eq_or_lt with rfl|hc
+  · exact ⟨ha,hda⟩
+  rcases hc'.eq_or_lt with rfl|hc'
+  · exact ⟨hb,hdb⟩
+  exact ⟨sequence_intermediate_cluster ha hb hc hc' (G.average_increment_tends_zero rule hM hpay x),
+    discount_intermediate_cluster (G.discountValue_continuousOn rule hM hpay x) hda hdb hc hc'⟩
+
 end Game
 end
 end FiniteRange.Games
