@@ -1,3 +1,4 @@
+import FiniteRange.Shared.AllCenters
 import FiniteRange.Shared.Selection
 import FiniteRange.Shared.Reflection
 

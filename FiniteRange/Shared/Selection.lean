@@ -1,6 +1,6 @@
-import FiniteRange.Shared.AllCenters
+import FiniteRange.Shared.Convergence
 
-/-! G4 environment selection. Use a single future low observation after any
+/-! HJ G4 and Games H9 environment selection. Use a single future low observation after any
 prescribed time, on the same outcome as the current high value and good tests. -/
 open Filter MeasureTheory Set Topology
 namespace FiniteRange.Shared
