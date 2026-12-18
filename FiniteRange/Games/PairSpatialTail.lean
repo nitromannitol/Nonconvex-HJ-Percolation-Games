@@ -79,7 +79,7 @@ theorem pair_spatial_tail (q : I → J → Site d)
     apply h.trans
     have h' : μ.real E₁≤K*Real.exp (-c*b*N/2) := hball N hN
     rw [show -(c*b/2)*(N:ℝ)= -c*b*N/2 by ring]
-    exact h' 
+    exact h'
   · intro ω hω p hp n m x hx hy
     have hgood : (∀ x i j, |g ω x i j|≤M)∧(latticeGame q (g ω)).PairBounds rule e v (fun x => f (g ω x)) M := by
       by_contra h
