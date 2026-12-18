@@ -15,9 +15,9 @@ noncomputable section
 
 variable {d : ℕ} {Ω I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 
-local instance (priority := 2000) : MetricSpace (Site d) := euclideanMetric d
-local instance (priority := 2000) : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
-local instance (priority := 2000) : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
+local instance (priority := 2000) contactStationaryMetric : MetricSpace (Site d) := euclideanMetric d
+local instance (priority := 2000) contactStationaryPseudoMetric : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
+local instance (priority := 2000) contactStationaryDist : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
 
 theorem lattice_dist_translate (x y z : Site d) : dist (x+z) (y+z) = dist x y := by
   change dist (embed (x+z)) (embed (y+z)) = dist (embed x) (embed y)

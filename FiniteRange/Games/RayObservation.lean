@@ -88,9 +88,9 @@ theorem linearPotential_smul (a : ℝ) (p : Space d) (x : Site d) :
   exact real_inner_smul_left _ _ _
 
 variable {I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
-local instance (priority := 2000) : MetricSpace (Site d) := euclideanMetric d
-local instance (priority := 2000) : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
-local instance (priority := 2000) : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
+local instance (priority := 2000) rayObservationMetric : MetricSpace (Site d) := euclideanMetric d
+local instance (priority := 2000) rayObservationPseudoMetric : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
+local instance (priority := 2000) rayObservationDist : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
 
 /-- A one-sided version of the contact plane comparison. -/
 theorem contact_tilt_lower (G : Game (Site d) I J) (rule : Rule) {D : ℝ}

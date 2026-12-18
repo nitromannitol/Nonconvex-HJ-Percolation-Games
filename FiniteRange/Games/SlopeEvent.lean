@@ -10,9 +10,9 @@ namespace FiniteRange.Games
 noncomputable section
 
 variable {d : ℕ} {Ω I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
-local instance (priority := 2000) : MetricSpace (Site d) := euclideanMetric d
-local instance (priority := 2000) : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
-local instance (priority := 2000) : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
+local instance (priority := 2000) slopeEventMetric : MetricSpace (Site d) := euclideanMetric d
+local instance (priority := 2000) slopeEventPseudoMetric : PseudoMetricSpace (Site d) := (euclideanMetric d).toPseudoMetricSpace
+local instance (priority := 2000) slopeEventDist : Dist (Site d) := (euclideanMetric d).toPseudoMetricSpace.toDist
 
 def horizonExceedance (moves : I → J → Site d) (g : Ω → PayoffField (Site d) I J)
     (rule : Rule) (p : Space d) (n : ℕ) (b R : ℝ) (center : Site d) : Set Ω :=
