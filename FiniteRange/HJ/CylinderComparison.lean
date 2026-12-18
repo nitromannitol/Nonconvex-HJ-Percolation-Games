@@ -1,5 +1,6 @@
 import FiniteRange.HJ.DoublingTests
 import FiniteRange.HJ.DomainRestriction
+import FiniteRange.HJ.TestBounds
 import Mathlib.Topology.UniformSpace.HeineCantor
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.Positivity
@@ -9,7 +10,7 @@ noncomputable section
 namespace FiniteRange.HJ
 
 open Filter Set
-open scoped Topology
+open scoped Topology RealInnerProductSpace
 
 variable {d : ℕ}
 
@@ -104,18 +105,51 @@ theorem compact_boundary_gap {E : Type*} [MetricSpace E] {K B : Set E}
       · exact Or.inr (hbad hxb)
     exact hnon ⟨(x, y), ⟨⟨⟨hx, hy⟩, hf⟩, hb⟩⟩
 
+/-- A spatial modulus over a specified momentum set. -/
+def UniformSpatialContinuityOn (H : Hamiltonian d) (Q : Set (Space d)) : Prop :=
+  ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ p ∈ Q, ∀ x y,
+    ‖x - y‖ < δ → |H p x - H p y| ≤ η
+
+/-- A permissible set for upper test momenta. -/
+def UpperTestMomentum (u : SpaceTime d → ℝ) (D : Set (SpaceTime d))
+    (Q : Set (Space d)) : Prop :=
+  ∀ z ∈ D, ∀ φ p r, HasFDerivAt φ (jet p r) z →
+    IsLocalMax (fun a => u a - φ a) z → p ∈ Q
+
+/-- A permissible set for lower test momenta. -/
+def LowerTestMomentum (u : SpaceTime d → ℝ) (D : Set (SpaceTime d))
+    (Q : Set (Space d)) : Prop :=
+  ∀ z ∈ D, ∀ φ p r, HasFDerivAt φ (jet p r) z →
+    IsLocalMin (fun a => u a - φ a) z → p ∈ Q
+
+theorem upperTestMomentum_of_lipschitz {D : Set (SpaceTime d)}
+    {u : SpaceTime d → ℝ} {L : ℝ} (hL : 0 ≤ L)
+    (hLip : ∀ z ∈ D, SpatialLipschitz L (fun x => u (x, z.2))) :
+    UpperTestMomentum u D {p | ‖p‖ ≤ L} := by
+  intro z hz φ p r hφ hm
+  exact upper_test_spatial_norm hL (hLip z hz) hφ hm
+
+theorem lowerTestMomentum_of_lipschitz {D : Set (SpaceTime d)}
+    {u : SpaceTime d → ℝ} {L : ℝ} (hL : 0 ≤ L)
+    (hLip : ∀ z ∈ D, SpatialLipschitz L (fun x => u (x, z.2))) :
+    LowerTestMomentum u D {p | ‖p‖ ≤ L} := by
+  intro z hz φ p r hφ hm
+  exact lower_test_spatial_norm hL (hLip z hz) hφ hm
+
 /-- D1 on a bounded cylinder before the top for upper semicontinuous
-subsolutions and lower semicontinuous supersolutions, with a spatial
-modulus uniform over all momenta. -/
-theorem cylinder_comparison_before_top (H : Hamiltonian d)
-    (hH : UniformSpatialContinuity H)
+subsolutions and lower semicontinuous supersolutions. The uniform spatial
+modulus needs only hold on the upper or lower test momentum set. -/
+theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d))
+    (hH : UniformSpatialContinuityOn H Q)
     (center : Space d) (T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
     (hu : UpperSemicontinuousOn u (closedCylinder center T))
     (hw : LowerSemicontinuousOn w (closedCylinder center T))
     (hsub : IsSubsolution H (openCylinder center T) u)
     (hsup : IsSupersolution H (openCylinder center T) w)
     (hbase : ∀ y ∈ Metric.closedBall center T, u (y, 0) ≤ w (y, 0))
-    (hside : ∀ y : Space d, ‖y - center‖ = T → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s)) :
+    (hside : ∀ y : Space d, ‖y - center‖ = T → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s))
+    (hmomentum : UpperTestMomentum u (openCylinder center T) Q ∨
+      LowerTestMomentum w (openCylinder center T) Q) :
     ∀ z ∈ closedCylinder center T, z.2 < T → u z ≤ w z := by
   intro z₀ hz₀ ht₀
   by_contra! hbad
@@ -315,7 +349,24 @@ theorem cylinder_comparison_before_top (H : Hamiltonian d)
     ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hyn, hyt0, hytτ.trans hτT⟩
   have hineq := doubling_viscosity_inequality hε hxo hyo (hxtτ.trans hτT)
     (hytτ.trans hτT) hsub hsup hm hn
-  have hhm := hHmod (ε⁻¹ • (x.1 - y.1)) y.1 x.1
+  have hpQ : ε⁻¹ • (x.1 - y.1) ∈ Q := by
+    rcases hmomentum with hUpper | hLower
+    · have hd := (quadraticPenalty_derivative hε.ne' y x).add
+        (topPenalty_derivative (α := α) (hxtτ.trans hτT))
+      rw [jet_add, add_zero] at hd
+      exact hUpper x hxo _ _ _ hd hm
+    · have hd := (quadraticPenalty_derivative hε.ne' x y).neg.sub
+        (topPenalty_derivative (α := α) (hytτ.trans hτT))
+      have heq : -jet (ε⁻¹ • (y.1 - x.1)) ((y.2 - x.2) / ε) -
+          jet 0 (α / (T - y.2) ^ 2) =
+          jet (ε⁻¹ • (x.1 - y.1)) ((x.2 - y.2) / ε - α / (T - y.2) ^ 2) := by
+        apply ContinuousLinearMap.ext
+        intro a
+        simp [jet_apply, plane, inner_sub_left, real_inner_smul_left]
+        ring
+      rw [heq] at hd
+      exact hLower y hyo _ _ _ hd hn
+  have hhm := hHmod (ε⁻¹ • (x.1 - y.1)) hpQ y.1 x.1
     (by simpa only [norm_sub_rev] using hspace.trans_le hδH')
   have hdd := (le_abs_self _).trans hhm
   have htx : α / T ^ 2 ≤ α / (T - x.2) ^ 2 := by
@@ -325,6 +376,25 @@ theorem cylinder_comparison_before_top (H : Hamiltonian d)
     exact div_le_div_of_nonneg_left hα.le (sq_pos_of_pos (sub_pos.mpr (hytτ.trans hτT)))
       (pow_le_pow_left₀ (sub_nonneg.mpr (hytτ.trans hτT).le) (by linarith) 2)
   linarith [div_pos hα (sq_pos_of_pos hT)]
+
+/-- A uniform spatial modulus over all momenta makes the momentum condition
+automatic. -/
+theorem cylinder_comparison_before_top (H : Hamiltonian d)
+    (hH : UniformSpatialContinuity H)
+    (center : Space d) (T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
+    (hu : UpperSemicontinuousOn u (closedCylinder center T))
+    (hw : LowerSemicontinuousOn w (closedCylinder center T))
+    (hsub : IsSubsolution H (openCylinder center T) u)
+    (hsup : IsSupersolution H (openCylinder center T) w)
+    (hbase : ∀ y ∈ Metric.closedBall center T, u (y, 0) ≤ w (y, 0))
+    (hside : ∀ y : Space d, ‖y - center‖ = T → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s)) :
+    ∀ z ∈ closedCylinder center T, z.2 < T → u z ≤ w z := by
+  have hH' : UniformSpatialContinuityOn H Set.univ := by
+    intro η hη
+    obtain ⟨δ, hδ, hh⟩ := hH η hη
+    exact ⟨δ, hδ, fun p _ x y => hh p x y⟩
+  exact cylinder_comparison_before_top_on H Set.univ hH' center T hT u w
+    hu hw hsub hsup hbase hside (Or.inl (fun _ _ _ _ _ _ _ => Set.mem_univ _))
 
 /-- Continuous solutions compare also at the top time. -/
 theorem cylinder_comparison_uniform (H : Hamiltonian d)
