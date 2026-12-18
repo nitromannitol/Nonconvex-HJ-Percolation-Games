@@ -56,11 +56,13 @@ theorem coincident_ball_good (pos : X→+E) {r : TailKind} {M : ℝ}
       change ε<m.mean _ _ _ _-a at hn
       linarith only [hn]⟩
 
-theorem coincident_compact_good (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos x-pos y‖)
+theorem compact_good_of_points (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos x-pos y‖)
     {r : TailKind} {M : ℝ} (hpay : ∀ᵐ ω ∂μ, ∀ x i j, |m.g ω x i j|≤M)
-    {Q : Set E} (hQ : IsCompact Q) (heq : ∀ p∈Q, m.floorLevel pos r p=m.level pos r p)
-    {A ε : ℝ} (hA : 0≤A) (he : 0<ε) :
-    ∀ᶠ z in r.horizons.good μ, ∀ (p : Q) x, dist x 0≤A*z.1 →
+    {Q : Set E} (hQ : IsCompact Q)
+    {A ε : ℝ} (he : 0<ε) (S : Rate (atTop : Filter ℕ))
+    (hs : ∀ p∈Q, ∀ᶠ z in S.good μ, ∀ x, dist x 0≤A*z.1 →
+      |m.mean (projectedPotential pos p) z.1 x z.2-m.level pos r p|≤ε/2) :
+    ∀ᶠ z in S.good μ, ∀ (p : Q) x, dist x 0≤A*z.1 →
       |m.mean (projectedPotential pos p.val) z.1 x z.2-m.level pos r p.val|≤ε := by
   letI := isCompact_iff_compactSpace.mp hQ
   have hD := m.pos
@@ -70,13 +72,13 @@ theorem coincident_compact_good (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos
   have ho : ∀ q : Q, IsOpen (U q) := fun _ => isOpen_ball
   have hc : univ⊆⋃ q : Q, U q := fun q _ => mem_iUnion.mpr ⟨q,mem_ball_self hδ⟩
   obtain ⟨F,hF⟩ := isCompact_univ.elim_finite_subcover U ho hc
-  have hgood : ∀ᶠ z in r.horizons.good μ, ∀ q∈F, ∀ x,
+  have hgood : ∀ᶠ z in S.good μ, ∀ q∈F, ∀ x,
       dist x 0≤A*z.1 → |m.mean (projectedPotential pos (q: E)) z.1 x z.2-
         m.level pos r (q:E)|≤ε/2 := by
     apply (eventually_all_finset F).mpr
     intro q _
-    exact m.coincident_ball_good pos hpay q (heq q q.property) hA (half_pos he)
-  filter_upwards [hgood,rate_pos r.horizons μ] with z hz hn p x hx
+    exact hs q q.property
+  filter_upwards [hgood,rate_pos S μ] with z hz hn p x hx
   obtain ⟨q,hq,hpq⟩ := mem_iUnion₂.mp (hF (mem_univ p))
   have hpq' : dist (p:E) (q:E)<δ := hpq
   have hcost : m.D*dist (p:E) (q:E)≤ε/4 := by
@@ -98,6 +100,15 @@ theorem coincident_compact_good (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos
     _ ≤ _ := (abs_add_le _ _).trans
       ((add_le_add ((abs_add_le _ _).trans (add_le_add hmean hnear)) hlev).trans
         (by linarith only))
+
+theorem coincident_compact_good (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos x-pos y‖)
+    {r : TailKind} {M : ℝ} (hpay : ∀ᵐ ω ∂μ, ∀ x i j, |m.g ω x i j|≤M)
+    {Q : Set E} (hQ : IsCompact Q) (heq : ∀ p∈Q, m.floorLevel pos r p=m.level pos r p)
+    {A ε : ℝ} (hA : 0≤A) (he : 0<ε) :
+    ∀ᶠ z in r.horizons.good μ, ∀ (p : Q) x, dist x 0≤A*z.1 →
+      |m.mean (projectedPotential pos p.val) z.1 x z.2-m.level pos r p.val|≤ε := by
+  exact m.compact_good_of_points pos hdist hpay hQ he r.horizons
+    (fun p hp => m.coincident_ball_good pos hpay p (heq p hp) hA (half_pos he))
 
 theorem coincident_compact_tail (pos : X→+E) (hdist : ∀ x y, dist x y=‖pos x-pos y‖)
     {r : TailKind} {M : ℝ} (hpay : ∀ᵐ ω ∂μ, ∀ x i j, |m.g ω x i j|≤M)
