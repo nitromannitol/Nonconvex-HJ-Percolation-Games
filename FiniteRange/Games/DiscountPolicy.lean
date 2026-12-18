@@ -69,6 +69,7 @@ theorem policyPayoff_bound (rule : Rule) {a b M : ℝ}
       have h₂ := hbranch (max.answer [] (min.first [])) (min.first []) false
       exact (abs_add_le _ _).trans (by linarith)
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 theorem policyPayoff_tail (rule : Rule) {rate M : ℝ} (hr : 0 < rate) (hr' : rate ≤ 1)
     (hM : 0 ≤ M) (hpay : ∀ x i j, |G.reward x i j| ≤ M) (n m : ℕ)
     (max : MaxPolicy I J) (min : MinPolicy I J) (x : X) :
@@ -113,6 +114,7 @@ def infinitePolicyPayoff (rule : Rule) (rate : ℝ)
     (max : MaxPolicy I J) (min : MinPolicy I J) (x : X) : ℝ :=
   limUnder atTop (fun n => G.policyPayoff rule rate (1-rate) n max min x)
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 theorem infinitePolicyPayoff_tendsto (rule : Rule) {rate M : ℝ} (hr : 0 < rate) (hr' : rate ≤ 1)
     (hM : 0 ≤ M) (hpay : ∀ x i j, |G.reward x i j| ≤ M)
     (max : MaxPolicy I J) (min : MinPolicy I J) (x : X) :
