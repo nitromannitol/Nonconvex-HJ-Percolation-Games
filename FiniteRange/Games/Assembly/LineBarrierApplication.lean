@@ -22,6 +22,22 @@ theorem lineSupport_lower {qMinus qPlus δ : ℝ} (hm : qMinus≤ -δ) (hp : δ�
   · rw [abs_of_nonpos (by exact_mod_cast (le_of_not_ge h))]
     nlinarith [mul_le_mul_of_nonneg_right hm (show 0≤ -(z:ℝ) by exact_mod_cast (by omega : 0≤ -z))]
 
+/-- The near-center contact branch persists under a height error E₀
+provided that error and the chosen inner fraction are small compared
+with the shell margin δr. -/
+theorem line_inner_height {C δ r a E₀ : ℝ} (hC : 0<C) (hδ : 0<δ)
+    (hr : 0<r) (ha : a≤1) (ha' : a≤δ/(4*C)) (hE : E₀≤δ*r/(4*C))
+    {x : ℤ} {W qMinus qPlus : ℝ} (hx : |(x:ℝ)|<a*r) (hW : W≤C*(|(x:ℝ)|+E₀))
+    (hm : qMinus≤ -δ) (hp : δ≤qPlus) :
+    |(x:ℝ)|≤r ∧ W≤lineSupport qMinus qPlus x+δ*r := by
+  have hx' : |(x:ℝ)|≤r := hx.le.trans (by simpa using mul_le_mul_of_nonneg_right ha hr.le)
+  have hCa := (le_div_iff₀ (by positivity : 0<4*C)).mp ha'
+  have hCE := (le_div_iff₀ (by positivity : 0<4*C)).mp hE
+  have htri := mul_le_mul_of_nonneg_left hx.le hC.le
+  have hscale := mul_le_mul_of_nonneg_right hCa hr.le
+  have hnonneg := lineSupport_lower hm hp x
+  exact ⟨hx',by nlinarith [mul_nonneg hδ.le (abs_nonneg (x:ℝ)),mul_pos hδ hr]⟩
+
 namespace Game
 variable {I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 
@@ -40,7 +56,7 @@ theorem line_barrier_application (G : Game ℤ I J) (rule : Rule) (W : ℤ → �
     (hmove : ∀ x i j, dist (G.next x i j) x≤D)
     (hpay : ∀ x i j, |G.reward x i j|≤M)
     (hW : ∀ x, 0≤W x) (hL : ∀ x, ¬ rightOnly ∨ k≤x → x∈L)
-    (hshell : ∀ x∈L, r≤|(x:ℝ)| → |(x:ℝ)|≤r+D →
+    (hshell : ∀ x∈L, ¬ (rightOnly ∧ x<k) → r≤|(x:ℝ)| → |(x:ℝ)|≤r+D →
       lineSupport qMinus qPlus x+δ*r≤W x)
     (hnear : ∀ x∈L, |(x:ℝ)|<a*r → ¬ (rightOnly ∧ x<k) →
       |(x:ℝ)|≤r ∧ W x≤lineSupport qMinus qPlus x+δ*r)
@@ -78,7 +94,7 @@ theorem line_barrier_application (G : Game ℤ I J) (rule : Rule) (W : ℤ → �
     split_ifs with h₁ h₂
     · exact le_rfl
     · exact min_le_left _ _
-    · exact hshell x hx (le_of_not_ge h₂) hxd
+    · exact hshell x hx h₁ (le_of_not_ge h₂) hxd
   have hctrl_move (x y : ℤ) (h : G.ControlledSuccessor rule W x y) : dist y x≤D := by
     unfold ControlledSuccessor at h
     split_ifs at h
