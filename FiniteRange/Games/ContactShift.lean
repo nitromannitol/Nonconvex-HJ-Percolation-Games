@@ -12,6 +12,7 @@ noncomputable section
 variable {X I J : Type*} [AddCommGroup X] [PseudoMetricSpace X]
 variable [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 
+omit [PseudoMetricSpace X] in
 theorem S_iterate_translate (moves : I → J → X) (g : X → I → J → ℝ)
     (rule : Rule) (z : X) (f : X → ℝ) (n : ℕ) (x : X) :
     ((latticeGame moves (fun x => g (x+z))).S rule)^[n] (fun x => f (x+z)) x =

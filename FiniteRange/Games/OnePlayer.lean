@@ -90,6 +90,7 @@ theorem endpointTotal_nonneg [DecidableEq X] (q : A → X) (g : X → A → ℝ)
   classical
   exact Finset.le_max' _ _ (by simp [endpointValues])
 
+omit [Nonempty A] in
 theorem pathReward_le_endpointTotal [DecidableEq X] (q : A → X) (g : X → A → ℝ)
     (n : ℕ) (x z : X) (w : List A) (hn : w.length=n) (hz : x+pathDisplacement q w=z) :
     pathReward q g x w ≤ endpointTotal q g n x z := by
