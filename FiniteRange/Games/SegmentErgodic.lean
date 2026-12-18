@@ -34,6 +34,7 @@ theorem pathReward_measurable (q : A → X) (g : Ω → X → A → ℝ) (hg : M
   | cons i w ih =>
     exact ((measurable_pi_apply i).comp ((measurable_pi_apply x).comp hg)).add (ih _)
 
+omit [DecidableEq A] in
 theorem endpointTotal_measurable (q : A → X) (g : Ω → X → A → ℝ) (hg : Measurable g)
     (n : ℕ) (x z : X) : Measurable (fun ω => endpointTotal q (g ω) n x z) := by
   classical
@@ -100,6 +101,7 @@ theorem endpointTotal_translate (q : A → X) (g : X → A → ℝ) (hg : ∀ x 
 
 def shiftField (z : X) (f : X → A → ℝ) : X → A → ℝ := fun x => f (x+z)
 
+omit [DecidableEq X] [Fintype A] [DecidableEq A] in
 theorem shiftField_iterate (z : X) (n : ℕ) (f : X → A → ℝ) :
     (shiftField z)^[n] f = shiftField (n • z) f := by
   induction n with
@@ -113,12 +115,16 @@ theorem shiftField_iterate (z : X) (n : ℕ) (f : X → A → ℝ) :
 /-- At any feasible nonzero displacement template, the expected segment
 limit follows from X14 applied to the negative fixed-endpoint maxima.
 The hypotheses are stated on the canonical field's translation law. -/
-theorem segment_limit_ae (μ : Measure (X → A → ℝ)) [IsProbabilityMeasure μ]
+theorem segment_limit_data_ae (μ : Measure (X → A → ℝ)) [IsProbabilityMeasure μ]
     (q : A → X) (s : Multiset A) (hs : templateDisplacement q s≠0)
     {B : ℝ} (_hB : 0≤B) (hpay : ∀ᵐ g ∂μ, ∀ x i, 0≤g x i ∧ g x i≤B)
     (hstat : MeasurePreserving (shiftField (templateDisplacement q s)) μ μ)
     (hX14 : X14Subadditive μ) :
-    ∃ v : (X → A → ℝ) → ℝ, ∀ᵐ g ∂μ, Tendsto (segmentAverage q g 0 s) atTop (𝓝 (v g)) := by
+    ∃ v : (X → A → ℝ) → ℝ, Integrable v μ ∧
+      (∀ᵐ g ∂μ, v (shiftField (templateDisplacement q s) g)=v g) ∧
+      (∀ᵐ g ∂μ, Tendsto (segmentAverage q g 0 s) atTop (𝓝 (-v g/s.card))) ∧
+      (∫ g, v g ∂μ)=sInf {a : ℝ | ∃ n : ℕ, 0<n ∧
+        a=(∫ g, -endpointTotal q g (n*s.card) 0 (n • templateDisplacement q s) ∂μ)/n} := by
   let d := templateDisplacement q s
   let l := s.card
   have hl : 0<l := by
@@ -167,14 +173,24 @@ theorem segment_limit_ae (μ : Measure (X → A → ℝ)) [IsProbabilityMeasure 
       (hbound.mono fun _ h => (h n).1)
     simp only [integral_const,probReal_univ,smul_eq_mul,one_mul,Nat.cast_mul] at h
     nlinarith
-  obtain ⟨v,_,_,hlim,_⟩ := hX14 (shiftField d) hstat F hi hsub hmean
-  refine ⟨fun g => -v g/l,?_⟩
+  obtain ⟨v,hvi,hvinv,hlim,hm⟩ := hX14 (shiftField d) hstat F hi hsub hmean
+  refine ⟨v,hvi,hvinv,?_,hm⟩
   filter_upwards [hlim] with g hg
   have h := hg.neg.div_const (l:ℝ)
   convert h using 1
   funext n
   simp only [F,segmentAverage,neg_div,neg_neg,div_div,Nat.cast_mul,zero_add]
   rfl
+
+/-- The fixed-endpoint limit without any ergodicity assumption. -/
+theorem segment_limit_ae (μ : Measure (X → A → ℝ)) [IsProbabilityMeasure μ]
+    (q : A → X) (s : Multiset A) (hs : templateDisplacement q s≠0)
+    {B : ℝ} (hB : 0≤B) (hpay : ∀ᵐ g ∂μ, ∀ x i, 0≤g x i ∧ g x i≤B)
+    (hstat : MeasurePreserving (shiftField (templateDisplacement q s)) μ μ)
+    (hX14 : X14Subadditive μ) :
+    ∃ v : (X → A → ℝ) → ℝ, ∀ᵐ g ∂μ, Tendsto (segmentAverage q g 0 s) atTop (𝓝 (v g)) := by
+  obtain ⟨v,_,_,hlim,_⟩ := segment_limit_data_ae μ q s hs hB hpay hstat hX14
+  exact ⟨fun g => -v g/s.card,hlim⟩
 
 end
 end FiniteRange.Games
