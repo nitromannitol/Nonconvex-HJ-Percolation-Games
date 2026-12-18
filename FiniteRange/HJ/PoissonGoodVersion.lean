@@ -96,6 +96,7 @@ theorem RawMarkedPoisson.type_restriction_le (N : RawMarkedPoisson (d := d) μ i
     MeasurableSpace.comap (fun ω => N.count ω j.val) inferInstance)
     ⟨markedTypeSlice i.val,fun x hx => ⟨Set.mem_univ _,i.property hx.2⟩⟩
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.type_independent (N : RawMarkedPoisson (d := d) μ intensity)
     {E F : Set (Space d)} (hE : MeasurableSet E) (hF : MeasurableSet F)
     (hdis : Disjoint E F) :

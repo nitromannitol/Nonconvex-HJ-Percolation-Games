@@ -101,17 +101,31 @@ theorem trapHamiltonian_contDiff (K : TrapKernel d) {ξ : TrapConfiguration d}
         exact mul_le_of_le_one_left (K.nonnegative _) (trapOscillator_le_one _)
       · simp [hy]
 
-theorem trapOscillator_lipschitz : ∃ C : ℝ≥0, LipschitzWith C trapOscillator := by
+/-- The exact supremum of the oscillator derivative is finite by
+periodicity and is a global Lipschitz constant. -/
+theorem trapOscillator_lipschitz_exact : ∃ C : ℝ≥0,
+    (C:ℝ) = sSup (Set.range fun r => ‖deriv trapOscillator r‖) ∧
+    LipschitzWith C trapOscillator := by
   have hper : Function.Periodic (deriv trapOscillator) 2 := by
     intro x
     rw [← deriv_comp_add_const]
     rw [show (fun y => trapOscillator (y+2)) = trapOscillator from funext trapOscillator_periodic]
   have hb := hper.isBounded_of_continuous (by norm_num) (trapOscillator_contDiff.continuous_deriv (by simp))
-  obtain ⟨C,hC⟩ := hb.exists_norm_le
-  let C' : ℝ≥0 := ⟨max C 0,le_max_right _ _⟩
-  refine ⟨C',lipschitzWith_of_nnnorm_deriv_le (trapOscillator_contDiff.differentiable (by simp)) ?_⟩
+  obtain ⟨M,hM⟩ := hb.exists_norm_le
+  have hbound : BddAbove (Set.range fun r => ‖deriv trapOscillator r‖) := by
+    refine ⟨M,?_⟩
+    rintro _ ⟨r,rfl⟩
+    exact hM _ ⟨r,rfl⟩
+  let C := sSup (Set.range fun r => ‖deriv trapOscillator r‖)
+  have hC (r : ℝ) : ‖deriv trapOscillator r‖ ≤ C := le_csSup hbound ⟨r,rfl⟩
+  let C' : ℝ≥0 := ⟨C,(norm_nonneg _).trans (hC 0)⟩
+  refine ⟨C',rfl,lipschitzWith_of_nnnorm_deriv_le (trapOscillator_contDiff.differentiable (by simp)) ?_⟩
   intro x
-  exact (hC _ ⟨x,rfl⟩).trans (le_max_left _ _)
+  exact hC x
+
+theorem trapOscillator_lipschitz : ∃ C : ℝ≥0, LipschitzWith C trapOscillator := by
+  obtain ⟨C,_,hC⟩ := trapOscillator_lipschitz_exact
+  exact ⟨C,hC⟩
 
 theorem trapMomentum_lipschitz {C : ℝ≥0} (hC : LipschitzWith C trapOscillator) (j : ℕ) :
     LipschitzWith C (trapMomentum (d := d) j) := by

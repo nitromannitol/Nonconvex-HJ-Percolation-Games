@@ -1,7 +1,5 @@
-import FiniteRange.HJ.TrapStationary
+import FiniteRange.HJ.TrapConstruction
 import FiniteRange.HJ.TrapAlternating
-import FiniteRange.HJ.PoissonGoodVersion
-import FiniteRange.HJ.SmoothingKernel
 
 noncomputable section
 
@@ -45,28 +43,6 @@ structure TrapCounterexample (μ : Measure Ω) (H : Ω → Hamiltonian d) (S : �
       TendstoUniformlyOn
         (fun (n : ℕ) (z : SpaceTime d) => rescaledEvolution (S w) (trapTime (2*n+1))⁻¹ z.2 g z.1)
         (fun z => g z.1-z.2) atTop {z | ‖z.1‖ ≤ R ∧ 0 ≤ z.2 ∧ z.2 ≤ T}
-
-omit [MeasurableSpace Ω] in
-theorem trap_uniformRegularity (K : TrapKernel d) {ξ : Ω → TrapConfiguration d}
-    (hξ : ∀ w, LocallyBoundedTypes (ξ w)) :
-    UniformRegularity (fun w => trapHamiltonian K (ξ w)) := by
-  obtain ⟨C,hC⟩ := trapOscillator_lipschitz
-  let A := ∫ y, ‖fderiv ℝ K.φ y‖
-  have hA : 0 ≤ A := integral_nonneg fun _ => norm_nonneg _
-  intro P hP
-  refine ⟨C,C.property,linearModulus A hA,?_,?_⟩
-  · intro w x p q hp hq
-    have hh := (trapHamiltonian_momentum_lipschitz K (hξ w) hC x).dist_le_mul p q
-    rw [Real.dist_eq,dist_eq_norm] at hh
-    exact hh
-  · intro w x y p hp
-    have h := (trapHamiltonian_spatial_lipschitz K (hξ w) p).dist_le_mul x y
-    rw [Real.dist_eq,dist_eq_norm] at h
-    exact h
-
-theorem trapKernel_of_X9 (X9 : KernelX9 d) : Nonempty (TrapKernel d) := by
-  obtain ⟨K⟩ := X9 (1/8) (by norm_num)
-  exact ⟨⟨K.φ,K.smooth,K.nonnegative,K.compact,K.outside,K.mass⟩⟩
 
 /-- H2 at the level of a locally finite Poisson realization with joint
 count laws. All PDE, probability, and simultaneous limit steps are proved. -/

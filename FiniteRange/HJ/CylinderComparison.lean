@@ -36,21 +36,21 @@ theorem topPenalty_nonneg {α T : ℝ} {z : SpaceTime d} (hα : 0 ≤ α) (hz : 
 
 /-- Order on every time before the top extends through the top in the
 continuous solution class. -/
-theorem cylinder_order_through_top {x : Space d} {T : ℝ} (hT : 0 < T)
-    {u w : SpaceTime d → ℝ} (hu : ContinuousOn u (closedCylinder x T))
-    (hw : ContinuousOn w (closedCylinder x T))
-    (hord : ∀ z ∈ closedCylinder x T, z.2 < T → u z ≤ w z) :
-    ∀ z ∈ closedCylinder x T, u z ≤ w z := by
+theorem cylinder_product_order_through_top (Q : Set (Space d)) {T : ℝ} (hT : 0 < T)
+    {u w : SpaceTime d → ℝ} (hu : ContinuousOn u ((Q ×ˢ Icc 0 T)))
+    (hw : ContinuousOn w ((Q ×ˢ Icc 0 T)))
+    (hord : ∀ z ∈ (Q ×ˢ Icc 0 T), z.2 < T → u z ≤ w z) :
+    ∀ z ∈ (Q ×ˢ Icc 0 T), u z ≤ w z := by
   intro z hz
   by_cases ht : z.2 < T
   · exact hord z hz ht
   have ht' : z.2 = T := le_antisymm hz.2.2 (le_of_not_gt ht)
   have hcentral : ∀ᶠ t in 𝓝[<] T,
-      (z.1, t) ∈ closedCylinder x T ∧ t < T := by
+      (z.1, t) ∈ (Q ×ˢ Icc 0 T) ∧ t < T := by
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hT),
       self_mem_nhdsWithin] with t ht0 htT
     exact ⟨⟨hz.1, ht0.le, htT.le⟩, htT⟩
-  have hmap : Tendsto (fun t : ℝ => (z.1, t)) (𝓝[<] T) (𝓝[closedCylinder x T] z) := by
+  have hmap : Tendsto (fun t : ℝ => (z.1, t)) (𝓝[<] T) (𝓝[(Q ×ˢ Icc 0 T)] z) := by
     have hz' : (z.1, T) = z := Prod.ext rfl ht'.symm
     rw [← hz']
     apply tendsto_nhdsWithin_iff.mpr
@@ -59,6 +59,13 @@ theorem cylinder_order_through_top {x : Space d} {T : ℝ} (hT : 0 < T)
   exact le_of_tendsto_of_tendsto ((hu z hz).tendsto.comp hmap)
     ((hw z hz).tendsto.comp hmap)
     (hcentral.mono fun t hh => hord (z.1, t) hh.1 hh.2)
+
+theorem cylinder_order_through_top {x : Space d} {T : ℝ} (hT : 0 < T)
+    {u w : SpaceTime d → ℝ} (hu : ContinuousOn u (closedCylinder x T))
+    (hw : ContinuousOn w (closedCylinder x T))
+    (hord : ∀ z ∈ closedCylinder x T, z.2 < T → u z ≤ w z) :
+    ∀ z ∈ closedCylinder x T, u z ≤ w z :=
+  cylinder_product_order_through_top (Metric.closedBall x T) hT hu hw hord
 
 /-- Compactness excludes doubled contacts near the boundary once the two
 points approach one another. This proof uses only upper/lower
@@ -384,6 +391,23 @@ theorem bounded_cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (
     exact div_le_div_of_nonneg_left hα.le (sq_pos_of_pos (sub_pos.mpr (hytτ.trans hτT)))
       (pow_le_pow_left₀ (sub_nonneg.mpr (hytτ.trans hτT).le) (by linarith) 2)
   linarith [div_pos hα (sq_pos_of_pos hT)]
+
+/-- D1 through the top of a bounded cylinder of arbitrary radius. -/
+theorem bounded_cylinder_comparison_through_top_on (H : Hamiltonian d) (Q : Set (Space d))
+    (hH : UniformSpatialContinuityOn H Q)
+    (center : Space d) (R T : ℝ) (hT : 0 < T) (u w : SpaceTime d → ℝ)
+    (hu : ContinuousOn u (boundedClosedCylinder center R T))
+    (hw : ContinuousOn w (boundedClosedCylinder center R T))
+    (hsub : IsSubsolution H (boundedOpenCylinder center R T) u)
+    (hsup : IsSupersolution H (boundedOpenCylinder center R T) w)
+    (hbase : ∀ y ∈ Metric.closedBall center R, u (y, 0) ≤ w (y, 0))
+    (hside : ∀ y : Space d, ‖y - center‖ = R → ∀ s ∈ Set.Icc 0 T, u (y, s) ≤ w (y, s))
+    (hmomentum : UpperTestMomentum u (boundedOpenCylinder center R T) Q ∨
+      LowerTestMomentum w (boundedOpenCylinder center R T) Q) :
+    ∀ z ∈ boundedClosedCylinder center R T, u z ≤ w z :=
+  cylinder_product_order_through_top (Metric.closedBall center R) hT hu hw
+    (bounded_cylinder_comparison_before_top_on H Q hH center R T hT u w
+      hu.upperSemicontinuousOn hw.lowerSemicontinuousOn hsub hsup hbase hside hmomentum)
 
 /-- Equal spatial radius and horizon, as in the exact trap comparison. -/
 theorem cylinder_comparison_before_top_on (H : Hamiltonian d) (Q : Set (Space d))

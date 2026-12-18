@@ -90,6 +90,15 @@ theorem localization_small {T g δ₀ : ℝ} (hT : 0 ≤ T) (hg : 0 < g) (hδ₀
   unfold localization
   linarith
 
+/-- The semicontinuous comparison statements below give order before the
+terminal time. For continuous solutions this extends to the entire strip. -/
+theorem strip_order_through_top {T : ℝ} (hT : 0 < T)
+    {u w : SpaceTime d → ℝ} (hu : ContinuousOn u (closedStrip d T))
+    (hw : ContinuousOn w (closedStrip d T))
+    (hord : ∀ z ∈ closedStrip d T, z.2 < T → u z ≤ w z) :
+    ∀ z ∈ closedStrip d T, u z ≤ w z :=
+  cylinder_product_order_through_top Set.univ hT hu hw hord
+
 /-- D1 for globally uniform spatial and momentum continuity. The common
 diagonal growth bound follows from the manuscript's assumed two-point
 strip bound. Upper/lower semicontinuity is enough before the top. -/

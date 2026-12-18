@@ -95,6 +95,42 @@ theorem coercive_CauchyFamily (X1 : PerronX1 d) (X2 : StabilityX2 d) (X9 : Appro
     rw [hu x s hs,hu x t ht]
     exact htm x s t hs ht
 
+/-- Order between all uniformly continuous data follows by approximating
+the lower trace by Lipschitz traces, using the actual uniform spatial
+bound and letting the uniform approximation error decrease to zero. -/
+theorem CauchyFamily.order (X9 : ApproximationX9 d)
+    {H : Ω → Hamiltonian d} {S : Ω → Evolution d} (hS : CauchyFamily H S)
+    (hm : UniformMomentumModulus H) (ω : Ω) {g f : Space d → ℝ}
+    (hg : UniformContinuous g) (hf : UniformContinuous f) (hle : ∀ x, g x ≤ f x) :
+    ∀ x t, 0 ≤ t → S ω t g x ≤ S ω t f x := by
+  intro x t ht
+  by_contra! hbad
+  let e := (S ω t g x-S ω t f x)/3
+  have he : 0 < e := by dsimp [e]; linarith
+  obtain ⟨u,P,hP,hu,hclose⟩ := X9 g hg e he
+  obtain ⟨L,A,hL,hA,hsp,htm⟩ := hS.bound P hP
+  have huc := spatialLipschitz_uniformContinuous hP hu
+  obtain ⟨hHx,hHp⟩ := uniform_modulus_comparison hm ω hL
+  have hcompar := comparable_of_lipschitz hL hHx hHp (hS.solves ω u huc) (hsp ω u hu)
+  have hcmp := hcompar.oneSidedContraction (e := e) (hS.solves ω f hf)
+    (fun y => by linarith [(abs_le.mp (hclose y)).2,hle y]) x t ht
+  have hcon := hS.contraction ω u g huc hg e hclose x t ht
+  change S ω t u x-S ω t f x ≤ e at hcmp
+  dsimp [e] at hcmp hcon
+  linarith [(abs_le.mp hcon).1]
+
+/-- D2 one-sided supremum contraction of the actual evolution. -/
+theorem CauchyFamily.oneSidedContraction (X9 : ApproximationX9 d)
+    {H : Ω → Hamiltonian d} {S : Ω → Evolution d} (hS : CauchyFamily H S)
+    (hm : UniformMomentumModulus H) (ω : Ω) {g f : Space d → ℝ}
+    (hg : UniformContinuous g) (hf : UniformContinuous f) {e : ℝ}
+    (he : ∀ x, g x-f x ≤ e) : ∀ x t, 0 ≤ t → S ω t g x-S ω t f x ≤ e := by
+  intro x t ht
+  have hcmp := hS.order X9 hm ω hg (hf.add uniformContinuous_const)
+    (fun y => show g y ≤ f y+e by linarith [he y]) x t ht
+  rw [hS.adds ω t ht f hf e] at hcmp
+  linarith
+
 /-- The uniform local propagation speed for a prescribed radius of
 Lipschitz data under H1–H2. -/
 theorem CauchyFamily.localOrder (X3 : ConeComparisonX3 d)

@@ -54,6 +54,20 @@ theorem comparable_of_global {H : Hamiltonian d} {g : Space d → ℝ} {u : Spac
   ⟨hu,fun _ _ hw hbase => cauchy_order_global hHx hHp hu hw hbase,
     fun _ _ hw hbase => cauchy_order_global hHx hHp hw hu hbase⟩
 
+/-- One-sided contraction for the comparable solution, allowing any real
+upper bound on the initial difference, even when it is negative. -/
+theorem ComparableSolution.oneSidedContraction {H : Hamiltonian d} {g f : Space d → ℝ}
+    {u w : SpaceTime d → ℝ} (hu : ComparableSolution H g u) (hw : IsCauchySolution H f w)
+    {e : ℝ} (he : ∀ x, g x-f x ≤ e) :
+    ∀ x t, 0 ≤ t → u (x,t)-w (x,t) ≤ e := by
+  intro x t ht
+  have hl := hu.orderLeft (fun y => w (y,0)+e) (fun z => w (z.1,z.2+0)+e)
+    (cauchy_translate hw le_rfl e) (fun y => by
+      rw [hw.2.1]
+      linarith [he y]) x t ht
+  simp only [add_zero] at hl
+  linarith
+
 /-- Contraction where just one of the two solutions is comparable. -/
 theorem comparable_contraction {H : Hamiltonian d} {g f : Space d → ℝ}
     {u w : SpaceTime d → ℝ} (hu : ComparableSolution H g u) (hw : IsCauchySolution H f w)
