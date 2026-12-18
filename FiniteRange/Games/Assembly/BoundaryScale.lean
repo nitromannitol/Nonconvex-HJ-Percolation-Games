@@ -32,20 +32,21 @@ makes the integer test ages fit. -/
 theorem boundary_mesh_large {D A J Cshift α δ b c : ℝ}
     (hD : 1≤D) (_hA : 2≤A) (hJ : 1≤J) (_hC : 0≤Cshift)
     (hα : 0<α) (hδ : 0<δ) (hbc : b<c) :
-    ∃ w : ℕ, 2≤w ∧
+    ∀ᶠ w : ℝ in atTop, 2≤w ∧
       (2*Cshift+64*D+2)*J≤(w:ℝ) ∧ 2*J≤(w:ℝ) ∧
       2*Cshift≤(w:ℝ)^2 ∧ b+1/(w:ℝ)^2≤(b+c)/2 ∧
       (A+1)*J/α≤(w:ℝ) ∧ 8/δ≤(w:ℝ) ∧
       ∀ᶠ u : ℝ in atTop, 1≤u ∧ 64*D≤((w:ℝ)*u)/J ∧
         2≤(w:ℝ)*u ∧ (A+1)*J*((w:ℝ)*u)≤α*((w:ℝ)^2*u) ∧
         u≤δ*((w:ℝ)*u)/8 := by
-  obtain ⟨w,hw⟩ := exists_nat_gt (max 2 (max ((2*Cshift+64*D+2)*J)
+  filter_upwards [eventually_gt_atTop (max 2 (max ((2*Cshift+64*D+2)*J)
     (max (2*J) (max (2*Cshift) (max (2/(c-b))
-    (max ((A+1)*J/α) (8/δ)))))))
+    (max ((A+1)*J/α) (8/δ)))))))] with w hw
   have bound (x : ℝ) (hx : x≤max 2 (max ((2*Cshift+64*D+2)*J)
       (max (2*J) (max (2*Cshift) (max (2/(c-b)) (max ((A+1)*J/α) (8/δ))))))) :
       x≤(w:ℝ) := hx.trans hw.le
   have hw₂ : (2:ℝ)≤w := bound _ (le_max_left _ _)
+  have hwpos : 0 < w := by linarith only [hw₂]
   have hw₁' : 1≤(w:ℝ) := by linarith only [hw₂]
   have hmesh₁ := bound _ ((le_max_left _ _).trans (le_max_right _ _))
   have hmesh₂ := bound _ ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))
@@ -54,7 +55,7 @@ theorem boundary_mesh_large {D A J Cshift α δ b c : ℝ}
   have hmesh₅ := bound _ ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))))
   have hmesh₆ := bound _ ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))))))
   have hsquare : (w:ℝ)≤(w:ℝ)^2 := by nlinarith only [hw₁',mul_nonneg (sub_nonneg.mpr hw₁') (show 0≤(w:ℝ) by linarith only [hw₂])]
-  refine ⟨w,by exact_mod_cast hw₂,hmesh₁,hmesh₂,hmesh₃.trans hsquare,?_,hmesh₅,hmesh₆,?_⟩
+  refine ⟨hw₂,hmesh₁,hmesh₂,hmesh₃.trans hsquare,?_,hmesh₅,hmesh₆,?_⟩
   · have hh := (div_le_iff₀ (sub_pos.mpr hbc)).mp hmesh₄
     have hh' := mul_le_mul_of_nonneg_right hsquare (sub_nonneg.mpr hbc.le)
     have hgap : 1/(w:ℝ)^2≤(c-b)/2 := by
