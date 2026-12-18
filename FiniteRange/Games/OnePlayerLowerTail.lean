@@ -68,7 +68,6 @@ theorem onePlayer_lower_tail (q : A → Site d) (g : Ω → Site d → A → ℝ
       simp_rw [he]
       rw [Finset.sum_sub_distrib]
       simp
-      push_cast
       ring
     change (singlePlayerGame q (g ω)).total rule n x/n<v-ε at hbad
     have hbad' := (div_lt_iff₀ hnR).mp hbad

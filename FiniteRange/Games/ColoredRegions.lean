@@ -2,7 +2,7 @@ import FiniteRange.Games.ColoredConcentration
 import FiniteRange.Games.SeparatedRegions
 
 /-! O2: the centered sums of bounded local block values concentrate
-when their support regions admit a finite coloring of separated
+when their support regions have a finite coloring of separated
 classes. Arbitrary dependence is allowed inside each support region. -/
 
 open MeasureTheory ProbabilityTheory

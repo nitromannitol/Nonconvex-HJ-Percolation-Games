@@ -19,11 +19,13 @@ variable [Fintype A] [Nonempty A] {d : ℕ}
 def endpointBlock (q : A → Site d) (m : ℕ) (z : Site d) (g : Site d → A → ℝ) (x : Site d) : ℝ :=
   endpointTotal q (shiftField x g) m 0 z/m
 
+omit [Nonempty A] in
 theorem endpointBlock_measurable (q : A → Site d) (m : ℕ) (z : Site d)
     (g : Ω → Site d → A → ℝ) (hg : Measurable g) (x : Site d) :
     Measurable (fun ω => endpointBlock q m z (g ω) x) :=
   (endpointTotal_measurable q _ ((shiftFieldEquiv x).measurable.comp hg) m 0 z).div_const _
 
+omit [Nonempty A] in
 theorem endpointBlock_range (q : A → Site d) (m : ℕ) (z : Site d)
     (hfeas : ∃ w : List A, w.length=m ∧ pathDisplacement q w=z)
     (g : Site d → A → ℝ) {B : ℝ} (hB : 0≤B) (hg : ∀ y i, 0≤g y i∧g y i≤B) (x : Site d) :

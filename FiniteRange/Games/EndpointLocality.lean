@@ -36,6 +36,7 @@ theorem endpointTotal_support_congr (q : A → Site d) (g h : Site d → A → �
     rw [hval]
     exact Finset.max'_mem _ _
 
+omit [MeasurableSpace Ω] in
 theorem endpoint_shift_measurable_restriction (q : A → Site d) (m : ℕ) (z x : Site d)
     (g : Ω → Site d → A → ℝ) :
     Measurable[restrictionSigma (fun ω y i (_ : Unit) => g ω y i)
