@@ -1,6 +1,5 @@
 import FiniteRange.HJ.TrapField
 import FiniteRange.HJ.RandomField
-import FiniteRange.HJ.TrapScales
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
@@ -56,15 +55,6 @@ structure TrapPoissonLaw (μ : Measure Ω) (intensity : ℕ → ℝ) where
 def TrapPoissonLaw.toData {μ : Measure Ω} {intensity : ℕ → ℝ}
     (Q : TrapPoissonLaw (d := d) μ intensity) : TrapCountData d Ω :=
   ⟨Q.points,Q.count,Q.hit_count,Q.locallyBounded⟩
-
-/-- X8 as the locally finite, homogeneous marked-Poisson realization for
-summable intensities on the nonnegative integer types starting at two.
-The count law and disjoint-restriction independence are the specified
-Poisson process input. -/
-def PoissonX8 (d : ℕ) : Prop :=
-  ∀ intensity : ℕ → ℝ, (∀ m ≥ 2, 0 < intensity m) → Summable intensity →
-    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (μ : @Measure Ω mΩ),
-      @IsProbabilityMeasure Ω mΩ μ ∧ Nonempty (@TrapPoissonLaw d Ω mΩ μ intensity)
 
 variable {μ : Measure Ω} {intensity : ℕ → ℝ}
 

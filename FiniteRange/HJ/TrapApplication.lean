@@ -1,8 +1,5 @@
 import FiniteRange.HJ.TrapSmoothness
 import FiniteRange.HJ.TrapComparison
-import FiniteRange.HJ.TrapLimits
-import FiniteRange.HJ.TrapProbability
-import FiniteRange.HJ.ScaledSolution
 import FiniteRange.HJ.CauchyEvolution
 
 noncomputable section

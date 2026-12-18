@@ -87,6 +87,7 @@ def RawMarkedPoisson.typeCount (N : RawMarkedPoisson (d := d) μ intensity)
     (ω : Ω) (m : ℕ) : Measure (Space d) :=
   Measure.map Prod.snd ((N.count ω).restrict ({m} ×ˢ Set.univ))
 
+omit [IsProbabilityMeasure μ] in
 theorem RawMarkedPoisson.typeCount_apply (N : RawMarkedPoisson (d := d) μ intensity)
     (ω : Ω) (m : ℕ) {B : Set (Space d)} (hB : MeasurableSet B) :
     N.typeCount ω m B = N.count ω ({m} ×ˢ B) := by

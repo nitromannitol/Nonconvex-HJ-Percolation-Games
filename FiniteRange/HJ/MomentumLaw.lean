@@ -1,5 +1,6 @@
 import FiniteRange.HJ.MomentumSmoothing
 import FiniteRange.HJ.LocalLaw
+import Mathlib.Analysis.SpecificLimits.Basic
 
 noncomputable section
 
@@ -12,7 +13,7 @@ variable {d : ℕ} {Ω : Type*}
 /-- The actual convolution satisfies H1 with deterministic, possibly
 kernel-dependent momentum Lipschitz constants. Spatial moduli are
 chosen on the enlarged original momentum balls. -/
-theorem smoothMomentum_regular {ε : ℝ} (K : MomentumKernel d ε) (hε : 0 < ε) (hε1 : ε ≤ 1)
+theorem smoothMomentum_regular {ε : ℝ} (K : MomentumKernel d ε) (_hε : 0 < ε) (hε1 : ε ≤ 1)
     {H : Ω → Hamiltonian d} (hc : ∀ ω, Continuous (Function.uncurry (H ω)))
     (hm : UniformMomentumModulus H) (hb : ∀ P ≥ 1, ∃ A ≥ 0, MomentumBound H P A) :
     UniformRegularity (fun ω => smoothMomentum K (H ω)) := by

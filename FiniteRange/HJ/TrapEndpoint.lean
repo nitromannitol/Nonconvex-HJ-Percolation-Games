@@ -1,4 +1,7 @@
 import FiniteRange.HJ.TrapApplication
+import FiniteRange.HJ.TrapProbability
+import FiniteRange.HJ.TrapLimits
+import FiniteRange.HJ.ScaledSolution
 
 noncomputable section
 
@@ -109,7 +112,7 @@ theorem trap_affine_bound {S : Evolution d} {m : ℕ} {P : ℝ}
   unfold affineDecrease decrease
   rw [sub_div, show plane p x / trapTime m-S (trapTime m) (plane p) x / trapTime m-
     trapOscillator m = -(S (trapTime m) (plane p) x-plane p x+
-      trapOscillator m*trapTime m)/trapTime m by field_simp <;> ring,abs_div,abs_neg,abs_of_pos hT]
+      trapOscillator m*trapTime m)/trapTime m by field_simp; ring,abs_div,abs_neg,abs_of_pos hT]
   calc
     _ ≤ ((m:ℝ)+P)*trapDistance m/trapTime m := div_le_div_of_nonneg_right hlocal hT.le
     _ = _ := by unfold trapDistance trapTime; field_simp

@@ -1,4 +1,5 @@
 import FiniteRange.HJ.TrapPoisson
+import FiniteRange.HJ.TrapScales
 import FiniteRange.Shared.Grid
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
