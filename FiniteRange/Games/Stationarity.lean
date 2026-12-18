@@ -13,6 +13,7 @@ noncomputable section
 variable {d : ℕ} {I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 variable {Ω : Type*} [MeasurableSpace Ω]
 
+omit [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] in
 /-- The payoff array at a fixed tilt is a measurable function of the entire
 given field. -/
 theorem tiltedPayoff_measurable (q : I → J → Site d) (p : Space d)
