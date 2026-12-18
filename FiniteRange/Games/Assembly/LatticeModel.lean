@@ -9,10 +9,13 @@ noncomputable section
 variable {d : ℕ} {I J Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   (q : I → J → Site d)
 
-local instance (priority := 2000) : MetricSpace ↥(moveGroup q) := moveGroupMetric q
-local instance (priority := 2000) : PseudoMetricSpace ↥(moveGroup q) :=
+namespace LatticeDistance
+scoped instance (priority := 2000) : MetricSpace ↥(moveGroup q) := moveGroupMetric q
+scoped instance (priority := 2000) : PseudoMetricSpace ↥(moveGroup q) :=
   (moveGroupMetric q).toPseudoMetricSpace
-local instance (priority := 2000) : Dist ↥(moveGroup q) := moveGroupDist q
+scoped instance (priority := 2000) : Dist ↥(moveGroup q) := moveGroupDist q
+end LatticeDistance
+open scoped LatticeDistance
 
 theorem moveGroup_separated (x y : moveGroup q) (h : dist x y < 1) : x = y := by
   apply Subtype.ext

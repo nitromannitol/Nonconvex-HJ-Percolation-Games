@@ -10,10 +10,7 @@ namespace FiniteRange.Games
 noncomputable section
 variable {d : ℕ} {I J Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   [IsProbabilityMeasure μ] (q : I → J → Site d)
-local instance (priority := 2000) : MetricSpace ↥(moveGroup q) := moveGroupMetric q
-local instance (priority := 2000) : PseudoMetricSpace ↥(moveGroup q) :=
-  (moveGroupMetric q).toPseudoMetricSpace
-local instance (priority := 2000) : Dist ↥(moveGroup q) := moveGroupDist q
+open scoped LatticeDistance
 
 theorem visit_gap [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
     {g : Ω → PayoffField (Site d) I J} {M D : ℝ}
