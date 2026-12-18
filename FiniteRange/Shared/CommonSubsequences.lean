@@ -32,6 +32,7 @@ theorem errorRate_zero : Tendsto errorRate atTop (𝓝 0) :=
   tendsto_const_nhds.div_atTop
     (tendsto_natCast_atTop_atTop.comp (show Tendsto (fun k : ℕ => k+3) atTop atTop from tendsto_atTop_mono (fun k => Nat.le_add_right k 3) tendsto_id))
 
+omit [AddCommGroup Z] in
 theorem common_from_tests (p : unitInterval) (G : BondField Z → Game Z I J)
     (ν : ℕ → ℕ) (hν : Tendsto ν atTop atTop) (size : Z → ℕ) (a : ℝ)
     (test : ∀ k : ℕ, ∃ (s : ℕ → Finset Z) (E : ℕ → Set (BondField Z)) (u : ℝ≥0∞),
