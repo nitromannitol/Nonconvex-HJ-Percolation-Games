@@ -38,7 +38,7 @@ theorem latticeDistance₁_decrease_pos {d : ℕ} (x y : Site d) (i : Fin d) (hi
     have hn := (Finset.mem_erase.mp hj).1
     simp [coordinateStep,hn]
   rw [he]
-  simp only [Pi.add_apply,coordinateStep,eq_self_iff_true,if_true]
+  simp only [Pi.add_apply,coordinateStep,if_true]
   have ha : (y i-(x i+1)).natAbs+1 = (y i-x i).natAbs := by omega
   omega
 
@@ -55,7 +55,7 @@ theorem latticeDistance₁_decrease_neg {d : ℕ} (x y : Site d) (i : Fin d) (hi
     have hn := (Finset.mem_erase.mp hj).1
     simp [coordinateStep,hn]
   rw [he]
-  simp only [Pi.sub_apply,coordinateStep,eq_self_iff_true,if_true]
+  simp only [Pi.sub_apply,coordinateStep,if_true]
   have ha : (y i-(x i-1)).natAbs+1 = (y i-x i).natAbs := by omega
   omega
 

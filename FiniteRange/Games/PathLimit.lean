@@ -48,6 +48,7 @@ theorem segmentTotal_attained (q : A → X) (g : X → A → ℝ) (hg : ∀ x i,
   · change x+templateDisplacement q (w:Multiset A) = _
     rw [he,templateDisplacement_nsmul]
 
+omit [Nonempty A] [DecidableEq A] in
 theorem segmentAverage_range (q : A → X) (g : X → A → ℝ) {B : ℝ} (hB : 0≤B)
     (hg : ∀ x i, 0≤g x i ∧ g x i≤B) (x : X) (s : Multiset A) (j : ℕ) :
     0≤segmentAverage q g x s j ∧ segmentAverage q g x s j≤B := by
@@ -60,6 +61,7 @@ theorem segmentAverage_range (q : A → X) (g : X → A → ℝ) {B : ℝ} (hB :
   · have hn : 0<(w.length:ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hz)
     exact ⟨div_nonneg h.1 hn.le,(div_le_iff₀ hn).mpr h.2⟩
 
+omit [DecidableEq A] in
 theorem segmentTotal_le_total (q : A → X) (g : X → A → ℝ)
     (hg : ∀ x i, 0≤g x i) (rule : Rule) (x : X) (s : Multiset A)
     (j n : ℕ) (hn : j*s.card≤n) :

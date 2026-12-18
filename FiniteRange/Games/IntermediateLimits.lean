@@ -87,7 +87,7 @@ namespace Game
 variable {X I J : Type*} [Fintype I] [Nonempty I] [Fintype J] [Nonempty J]
 
 theorem average_increment_tends_zero (G : Game X I J) (rule : Rule) {M : ℝ}
-    (hM : 0≤M) (hpay : ∀ x i j, |G.reward x i j|≤M) (x : X) :
+    (_hM : 0≤M) (hpay : ∀ x i j, |G.reward x i j|≤M) (x : X) :
     Tendsto (fun n => |G.average rule (n+1) x-G.average rule n x|) atTop (𝓝 0) := by
   have ht : Tendsto (fun n : ℕ => (2*M)/((n:ℝ)+1)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
