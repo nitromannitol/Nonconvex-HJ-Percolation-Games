@@ -10,6 +10,7 @@ open FiniteRange.Shared
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {d : ℕ} {S : Ω → Evolution d} {H : Ω → Hamiltonian d}
 
+omit [MeasurableSpace Ω] in
 theorem field_reverse (S : Ω → Evolution d) :
     affineField (fun ω => reflectedEvolution (S ω)) = reversedField (affineField S) := by
   funext p t x ω
