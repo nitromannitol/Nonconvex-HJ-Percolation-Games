@@ -151,5 +151,35 @@ theorem edgeDensity_standing (θ : ℝ) : StandingHypotheses edgeLabelLaw (edgeD
   simp only [edgeDensityField]
   split <;> norm_num
 
+/-- The diagonal graph has two disjoint parity classes. Each incident
+undirected edge lies entirely within the class of its departure site. -/
+def siteParity (x : Site 2) : ℤ := (x 0+x 1)%2
+
+theorem diagonalEdge_parity (x : Site 2) (i j : Bool) :
+    siteParity (diagonalEdgeIndex x i j).1=siteParity x := by
+  cases i <;> cases j <;> norm_num [siteParity,diagonalEdgeIndex,edgeMoves,separatedMoves,signed,
+    horizontalStep,verticalStep,Pi.add_apply,Pi.neg_apply] <;> omega
+
+theorem edgeDensity_independent_parities (θ : ℝ) :
+    Indep (restrictionSigma (edgeDensityField θ) {x | siteParity x=0})
+      (restrictionSigma (edgeDensityField θ) {x | siteParity x=1}) edgeLabelLaw := by
+  let S : Set (Site 2) := {x | siteParity x=0}
+  let T : Set (Site 2) := {x | siteParity x=1}
+  have hdis : Disjoint (incidentEdges S) (incidentEdges T) := by
+    apply Set.disjoint_left.mpr
+    rintro a ⟨x,hx,i,j,hi⟩ ⟨y,hy,i',j',hj⟩
+    have h₁ := diagonalEdge_parity x i j
+    have h₂ := diagonalEdge_parity y i' j'
+    rw [hi] at h₁
+    rw [hj] at h₂
+    change siteParity x=0 at hx
+    change siteParity y=1 at hy
+    omega
+  have hi : iIndepFun (fun a (ω : EdgeLabels) => ω a) edgeLabelLaw :=
+    iIndepFun_infinitePi (X := fun _ => id) (fun _ => measurable_id)
+  have hind := indep_iSup_of_disjoint (m := fun a : DiagonalEdge => MeasurableSpace.comap (fun ω : EdgeLabels => ω a) inferInstance)
+    (fun a => (measurable_pi_apply a).comap_le) ((iIndepFun_iff_iIndep _ _ _).mp hi) hdis
+  exact indep_of_indep_of_le hind (edgeDensity_sigma_le θ S) (edgeDensity_sigma_le θ T)
+
 end
 end FiniteRange.Games
